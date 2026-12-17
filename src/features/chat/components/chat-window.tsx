@@ -2,76 +2,70 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
+import { Send } from 'lucide-react';
 import { springSnappy } from '@/lib/animations';
-import { sendMessage } from '../actions';
-
-interface Message {
-  id: string;
-  content: string;
-  sender_id: string;
-  created_at: string | null;
-  sender: {
-    full_name: string;
-  } | null;
-}
+import { useChat, type ChatMessage } from '../hooks/use-chat';
+import { SafeMeetupPicker } from './safe-meetup-picker';
 
 interface ChatWindowProps {
   conversationId: string;
   currentUserId: string;
-  initialMessages: Message[];
+  otherUserName: string;
+  defaultCampusSpot?: string;
+  initialMessages: ChatMessage[];
 }
 
 export function ChatWindow({
   conversationId,
   currentUserId,
+  otherUserName,
+  defaultCampusSpot,
   initialMessages,
 }: ChatWindowProps) {
-  const [messages, setMessages] = useState<Message[]>(initialMessages);
+  const { messages, connected, sending, error, send } = useChat(
+    conversationId,
+    currentUserId,
+    otherUserName,
+    initialMessages
+  );
   const [newMessage, setNewMessage] = useState('');
-  const [sending, setSending] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
   useEffect(() => {
-    scrollToBottom();
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
   async function handleSend(e: React.FormEvent) {
     e.preventDefault();
-    
     if (!newMessage.trim() || sending) return;
-
-    setSending(true);
-    const messageText = newMessage.trim();
+    const text = newMessage;
     setNewMessage('');
-
-    const result = await sendMessage(conversationId, messageText);
-
-    if (!result.error) {
-      // Optimistically add message to UI
-      const tempMessage: Message = {
-        id: `temp-${Date.now()}`,
-        content: messageText,
-        sender_id: currentUserId,
-        created_at: new Date().toISOString(),
-        sender: { full_name: 'You' },
-      };
-      setMessages([...messages, tempMessage]);
+    const ok = await send(text);
+    if (!ok) {
+      setNewMessage(text);
     }
-
-    setSending(false);
   }
 
   return (
-    <div className="flex flex-col h-[600px] bg-card border-x border-b border-border rounded-b-lg shadow-sm">
+    <div className="flex flex-col h-[560px] bg-card border-x border-b border-border rounded-b-xl shadow-sm">
+      {/* Live status bar */}
+      <div className="px-4 py-1.5 border-b border-border bg-muted/40 flex items-center justify-between text-[11px] text-muted-foreground">
+        <span>Always meet in a public, well-lit campus meetup spot.</span>
+        <span className="inline-flex items-center gap-1.5">
+          <span
+            className={`w-2 h-2 rounded-full ${
+              connected ? 'bg-emerald-500' : 'bg-amber-400'
+            }`}
+          />
+          {connected ? 'Live' : 'Connecting...'}
+        </span>
+      </div>
+
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto p-4 space-y-3">
         {messages.length === 0 ? (
-          <div className="text-center py-12 text-muted-foreground">
-            No messages yet. Start the conversation!
+          <div className="text-center py-12 text-muted-foreground text-sm">
+            No messages yet. Say hi or suggest a safe campus meetup spot!
           </div>
         ) : (
           messages.map((message) => {
@@ -79,31 +73,33 @@ export function ChatWindow({
             return (
               <motion.div
                 key={message.id}
-                initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                initial={{ opacity: 0, y: 6, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={springSnappy}
                 className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[70%] rounded-lg px-4 py-2 shadow-sm ${
+                  className={`max-w-[75%] rounded-2xl px-4 py-2.5 shadow-sm ${
                     isOwn
-                      ? 'bg-primary text-primary-foreground rounded-br-sm'
+                      ? 'bg-gradient-to-r from-primary-mint to-primary-emerald text-white rounded-br-sm'
                       : 'bg-muted text-foreground border border-border rounded-bl-sm'
                   }`}
                 >
                   {!isOwn && message.sender && (
-                    <p className="text-xs opacity-70 mb-1">
+                    <p className="text-[11px] opacity-70 mb-0.5 font-medium">
                       {message.sender.full_name}
                     </p>
                   )}
-                  <p className="whitespace-pre-wrap break-words">
+                  <p className="text-sm whitespace-pre-wrap break-words leading-relaxed">
                     {message.content}
                   </p>
-                  <p className="text-xs opacity-70 mt-1">
-                    {message.created_at ? new Date(message.created_at).toLocaleTimeString([], {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    }) : ''}
+                  <p className="text-[10px] opacity-75 mt-1 text-right">
+                    {message.created_at
+                      ? new Date(message.created_at).toLocaleTimeString([], {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })
+                      : ''}
                   </p>
                 </div>
               </motion.div>
@@ -113,15 +109,28 @@ export function ChatWindow({
         <div ref={messagesEndRef} />
       </div>
 
+      {error && (
+        <div className="px-4 py-2 bg-destructive/10 text-destructive text-xs border-t border-destructive/20">
+          {error}
+        </div>
+      )}
+
       {/* Input */}
-      <form onSubmit={handleSend} className="border-t border-border p-4 bg-background">
-        <div className="flex gap-2">
+      <form onSubmit={handleSend} className="border-t border-border p-3 bg-background rounded-b-xl">
+        <div className="flex items-center gap-2">
+          <SafeMeetupPicker
+            defaultSpot={defaultCampusSpot}
+            onPropose={async (msg) => {
+              await send(msg);
+            }}
+            disabled={sending}
+          />
           <input
             type="text"
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
             placeholder="Type a message..."
-            className="flex-1 px-4 py-2 border border-border rounded-lg bg-card focus:outline-none focus:ring-2 focus:ring-ring"
+            className="flex-1 px-4 py-2 text-sm border border-border rounded-lg bg-card focus:outline-none focus:ring-2 focus:ring-ring"
             disabled={sending}
           />
           <motion.button
@@ -129,9 +138,10 @@ export function ChatWindow({
             disabled={!newMessage.trim() || sending}
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
-            className="px-6 py-2 bg-primary text-primary-foreground font-semibold rounded-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-primary-mint to-primary-emerald text-white text-sm font-semibold rounded-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
           >
-            {sending ? 'Sending...' : 'Send'}
+            <Send className="w-4 h-4" />
+            <span className="hidden sm:inline">{sending ? 'Sending...' : 'Send'}</span>
           </motion.button>
         </div>
       </form>

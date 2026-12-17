@@ -1,16 +1,23 @@
+import { getCategories } from '@/features/listings/actions';
 import { CreateListingForm } from '@/features/listings/components/create-listing-form';
+import { PageHero } from '@/components/ui/page-hero';
 
-export default function CreateListingPage() {
+export const dynamic = 'force-dynamic';
+
+export default async function CreateListingPage() {
+  const categories = await getCategories();
+
   return (
-    <div className="container mx-auto px-4 py-12">
-      <div className="mb-8 text-center">
-        <h1 className="text-4xl font-bold mb-2">List an Item</h1>
-        <p className="text-muted-foreground">
-          Share what you no longer need with your campus community
-        </p>
+    <div>
+      <PageHero
+        badge="✨ Share with Campus"
+        title="List an Item"
+        description="Post textbooks, electronics, dorm essentials, or free donations in under a minute."
+        variant="emerald"
+      />
+      <div className="container mx-auto px-4 py-10">
+        <CreateListingForm categories={categories} />
       </div>
-
-      <CreateListingForm />
     </div>
   );
 }

@@ -1,55 +1,85 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { MessageCircle, Phone } from 'lucide-react';
 import { startConversation } from '../actions';
+import { getWhatsAppHandshakeUrl } from '@/lib/utils';
 
 interface ContactButtonsProps {
   listingId: string;
   sellerId: string;
-  sellerEmail: string;
+  sellerPhone: string | null;
   listingTitle: string;
   campusSpot: string;
+  isAuthenticated: boolean;
 }
 
 export function ContactButtons({
   listingId,
   sellerId,
-  sellerEmail,
+  sellerPhone,
   listingTitle,
   campusSpot,
+  isAuthenticated,
 }: ContactButtonsProps) {
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function handleStartChat() {
+    if (!isAuthenticated) {
+      router.push(`/login?redirectTo=/listings/${listingId}`);
+      return;
+    }
+
     setLoading(true);
-    await startConversation(listingId, sellerId);
+    setError(null);
+    const result = await startConversation(listingId, sellerId);
+    if (result?.error) {
+      setError(result.error);
+      setLoading(false);
+    }
   }
 
   function handleWhatsApp() {
-    // Extract phone from email or use a placeholder
+    if (sellerPhone && sellerPhone.trim().length >= 7) {
+      const url = getWhatsAppHandshakeUrl(sellerPhone, listingTitle, campusSpot);
+      window.open(url, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
     const message = encodeURIComponent(
-      `Hi! I'm interested in your listing "${listingTitle}" on We-Swap. Can we meet at ${campusSpot}?`
+      `Hi! I'm interested in "${listingTitle}" on We-Swap. Can we meet at ${campusSpot}?`
     );
-    
-    // Open WhatsApp with pre-filled message
-    // In production, you'd get the actual phone number from the profile
-    window.open(`https://wa.me/?text=${message}`, '_blank');
+    window.open(`https://wa.me/?text=${message}`, '_blank', 'noopener,noreferrer');
   }
 
   return (
     <div className="space-y-3">
+      {error && (
+        <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-xs text-destructive">
+          {error}
+        </div>
+      )}
+
       <button
+        type="button"
         onClick={handleStartChat}
         disabled={loading}
-        className="w-full px-6 py-3 bg-gradient-to-r from-primary-mint to-primary-emerald text-white font-semibold rounded-lg hover:opacity-90 disabled:opacity-50 transition-opacity"
+        className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-primary-mint to-primary-emerald text-white font-semibold rounded-xl hover:opacity-90 disabled:opacity-50 transition-opacity shadow-sm"
       >
-        {loading ? 'Starting...' : '💬 Start Chat'}
+        <MessageCircle className="w-5 h-5" />
+        {loading ? 'Opening Chat...' : isAuthenticated ? 'Chat on We-Swap' : 'Sign In to Chat'}
       </button>
+
       <button
+        type="button"
         onClick={handleWhatsApp}
-        className="w-full px-6 py-3 border-2 border-primary text-primary font-semibold rounded-lg hover:bg-primary/5 transition-colors"
+        className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 border-2 border-primary-emerald text-primary-emerald font-semibold rounded-xl hover:bg-primary-mint/10 transition-colors"
       >
-        📱 Contact via WhatsApp
+        <Phone className="w-4 h-4" />
+        {sellerPhone ? 'Open WhatsApp Handshake' : 'Share via WhatsApp'}
       </button>
     </div>
   );

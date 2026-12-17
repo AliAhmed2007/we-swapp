@@ -1,112 +1,156 @@
 import { Suspense } from 'react';
-import { getListings } from '@/features/listings/actions';
+import Link from 'next/link';
+import { getCategories, getListings } from '@/features/listings/actions';
+import { getUser } from '@/features/auth/actions';
 import { ListingGrid } from '@/features/listings/components/listing-grid';
+import { ListingFilters } from '@/features/listings/components/listing-filters';
+import { PageHero } from '@/components/ui/page-hero';
+import type { Database } from '@/types/database.types';
+
+export const dynamic = 'force-dynamic';
+
+type ListingCondition = Database['public']['Enums']['listing_condition'];
 
 export default async function BuyFreePage({
   searchParams,
 }: {
-  searchParams: { category?: string; search?: string; priceMax?: string };
+  searchParams: Promise<{
+    category?: string;
+    condition?: string;
+    spot?: string;
+    search?: string;
+    priceMax?: string;
+  }>;
 }) {
-  const { listings } = await getListings({
-    category: searchParams.category ? parseInt(searchParams.category) : undefined,
-    search: searchParams.search,
-  });
+  const params = await searchParams;
+  const priceMax =
+    params.priceMax !== undefined && params.priceMax !== ''
+      ? parseFloat(params.priceMax)
+      : undefined;
 
-  // Filter to only SELL and DONATE types
-  const filteredListings = listings.filter(
-    (listing) => listing.listing_type === 'SELL' || listing.listing_type === 'DONATE'
-  );
+  const [{ listings }, categories, user] = await Promise.all([
+    getListings({
+      types: ['SELL', 'DONATE'],
+      category: params.category ? parseInt(params.category, 10) : undefined,
+      condition: (params.condition as ListingCondition) || undefined,
+      campusSpot: params.spot || undefined,
+      search: params.search || undefined,
+      priceMax: priceMax !== undefined && Number.isFinite(priceMax) ? priceMax : undefined,
+    }),
+    getCategories(),
+    getUser(),
+  ]);
 
-  // Apply price filter if specified
-  let displayListings = filteredListings;
-  if (searchParams.priceMax) {
-    const maxPrice = parseFloat(searchParams.priceMax);
-    displayListings = filteredListings.filter(
-      (listing) => listing.listing_type === 'DONATE' || (listing.price || 0) <= maxPrice
-    );
-  }
-
-  // Separate free and for-sale items
-  const freeItems = displayListings.filter((l) => l.listing_type === 'DONATE');
-  const forSaleItems = displayListings.filter((l) => l.listing_type === 'SELL');
+  const freeItems = listings.filter((l) => l.listing_type === 'DONATE');
+  const forSaleItems = listings.filter((l) => l.listing_type === 'SELL');
+  const activeChip = params.priceMax ?? 'all';
 
   return (
-    <div className="container mx-auto px-4 py-12">
-      {/* Header */}
-      <div className="mb-8">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-12 h-12 bg-gradient-to-r from-green-500 to-primary-mint rounded-full flex items-center justify-center text-2xl">
-            💵
-          </div>
-          <div>
-            <h1 className="text-4xl font-bold">Buy & Free</h1>
-            <p className="text-muted-foreground">
-              Purchase items or claim free donations from your peers
-            </p>
-          </div>
-        </div>
-
-        {/* Quick Filters */}
-        <div className="flex flex-wrap gap-3">
-          <a
+    <div>
+      <PageHero
+        badge="🎁 Zero-Fee Campus Deals & Donations"
+        title="Buy & Free Hub"
+        description="Claim free donations from graduating seniors or purchase affordable essentials directly from peers."
+        variant="buy"
+      >
+        {/* Affordability Quick Chips inside the sculpted banner */}
+        <div className="flex flex-wrap gap-2.5">
+          <Link
             href="/buy-free"
-            className="px-4 py-2 bg-muted hover:bg-muted/80 rounded-lg text-sm font-medium transition-colors"
+            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
+              activeChip === 'all'
+                ? 'bg-white text-[#062018] shadow-md'
+                : 'bg-white/12 hover:bg-white/20 text-white border border-white/20 backdrop-blur-sm'
+            }`}
           >
             All Items
-          </a>
-          <a
+          </Link>
+          <Link
             href="/buy-free?priceMax=0"
-            className="px-4 py-2 bg-green-100 hover:bg-green-200 text-green-800 rounded-lg text-sm font-medium transition-colors dark:bg-green-900/30 dark:text-green-400"
+            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
+              activeChip === '0'
+                ? 'bg-[#10d08a] text-[#062018] shadow-md'
+                : 'bg-white/12 hover:bg-white/20 text-white border border-white/20 backdrop-blur-sm'
+            }`}
           >
-            🎁 Free Only ({freeItems.length})
-          </a>
-          <a
+            🎁 $0 Free Only
+          </Link>
+          <Link
             href="/buy-free?priceMax=10"
-            className="px-4 py-2 bg-blue-100 hover:bg-blue-200 text-blue-800 rounded-lg text-sm font-medium transition-colors dark:bg-blue-900/30 dark:text-blue-400"
+            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
+              activeChip === '10'
+                ? 'bg-white text-[#062018] shadow-md'
+                : 'bg-white/12 hover:bg-white/20 text-white border border-white/20 backdrop-blur-sm'
+            }`}
           >
-            &lt; $10 ({forSaleItems.filter((l) => (l.price || 0) < 10).length})
-          </a>
-          <a
+            Under $10
+          </Link>
+          <Link
             href="/buy-free?priceMax=25"
-            className="px-4 py-2 bg-purple-100 hover:bg-purple-200 text-purple-800 rounded-lg text-sm font-medium transition-colors dark:bg-purple-900/30 dark:text-purple-400"
+            className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
+              activeChip === '25'
+                ? 'bg-white text-[#062018] shadow-md'
+                : 'bg-white/12 hover:bg-white/20 text-white border border-white/20 backdrop-blur-sm'
+            }`}
           >
-            &lt; $25 ({forSaleItems.filter((l) => (l.price || 0) < 25).length})
-          </a>
+            Under $25
+          </Link>
+        </div>
+      </PageHero>
+
+      <div className="container mx-auto px-4 py-10">
+        <div className="grid lg:grid-cols-4 gap-6">
+          <aside className="lg:col-span-1">
+            <Suspense fallback={<div className="p-4 rounded-xl border border-border bg-card">Loading filters...</div>}>
+              <ListingFilters
+                categories={categories}
+                basePath="/buy-free"
+                hideTypeFilter
+                showPriceRange
+                isAuthenticated={Boolean(user)}
+              />
+            </Suspense>
+          </aside>
+
+          <main className="lg:col-span-3 space-y-10">
+            {freeItems.length > 0 && (
+              <section>
+                <div className="flex items-center gap-2.5 mb-5">
+                  <h2 className="text-2xl font-bold">Free Donations</h2>
+                  <span className="px-2.5 py-0.5 bg-emerald-600 text-white text-xs font-semibold rounded-full">
+                    {freeItems.length}
+                  </span>
+                </div>
+                <ListingGrid listings={freeItems} />
+              </section>
+            )}
+
+            {forSaleItems.length > 0 && (
+              <section>
+                <div className="flex items-center gap-2.5 mb-5">
+                  <h2 className="text-2xl font-bold">For Sale</h2>
+                  <span className="px-2.5 py-0.5 bg-slate-900 text-white text-xs font-semibold rounded-full">
+                    {forSaleItems.length}
+                  </span>
+                </div>
+                <ListingGrid listings={forSaleItems} />
+              </section>
+            )}
+
+            {listings.length === 0 && (
+              <div className="text-center py-16 bg-card border border-emerald-100 rounded-2xl shadow-sm">
+                <p className="text-muted-foreground mb-4">No items match your current filters.</p>
+                <Link
+                  href="/buy-free"
+                  className="inline-block px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-primary-mint to-primary-emerald rounded-xl"
+                >
+                  Clear Filters
+                </Link>
+              </div>
+            )}
+          </main>
         </div>
       </div>
-
-      {/* Free Section */}
-      {freeItems.length > 0 && (
-        <section className="mb-12">
-          <div className="flex items-center gap-2 mb-6">
-            <h2 className="text-2xl font-bold">Free Items</h2>
-            <span className="px-3 py-1 bg-green-500 text-white text-sm font-semibold rounded-full">
-              {freeItems.length}
-            </span>
-          </div>
-          <ListingGrid listings={freeItems} />
-        </section>
-      )}
-
-      {/* For Sale Section */}
-      {forSaleItems.length > 0 && (
-        <section>
-          <div className="flex items-center gap-2 mb-6">
-            <h2 className="text-2xl font-bold">For Sale</h2>
-            <span className="px-3 py-1 bg-primary text-primary-foreground text-sm font-semibold rounded-full">
-              {forSaleItems.length}
-            </span>
-          </div>
-          <ListingGrid listings={forSaleItems} />
-        </section>
-      )}
-
-      {/* Empty State */}
-      {displayListings.length === 0 && (
-        <div className="text-center py-16">
-          <p className="text-muted-foreground">No items match your filters</p>
-        </div>
-      )}
     </div>
   );
 }

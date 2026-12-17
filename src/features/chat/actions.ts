@@ -7,14 +7,18 @@ import { createClient } from '@/lib/supabase/server';
 export async function startConversation(listingId: string, sellerId: string) {
   const supabase = await createClient();
 
-  // Get current user
-  const { data: { user } } = await supabase.auth.getUser();
-  
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
   if (!user) {
     return { error: 'You must be logged in to start a conversation' };
   }
 
-  // Check if conversation already exists
+  if (user.id === sellerId) {
+    return { error: 'You cannot start a conversation with yourself.' };
+  }
+
   const { data: existing } = await supabase
     .from('conversations')
     .select('id')
@@ -27,7 +31,6 @@ export async function startConversation(listingId: string, sellerId: string) {
     redirect(`/chat/${existing.id}`);
   }
 
-  // Create new conversation
   const { data, error } = await supabase
     .from('conversations')
     .insert({
@@ -35,10 +38,10 @@ export async function startConversation(listingId: string, sellerId: string) {
       buyer_id: user.id,
       seller_id: sellerId,
     })
-    .select()
+    .select('id')
     .single();
 
-  if (error) {
+  if (error || !data) {
     console.error('Error creating conversation:', error);
     return { error: 'Failed to start conversation. Please try again.' };
   }
@@ -50,36 +53,52 @@ export async function startConversation(listingId: string, sellerId: string) {
 export async function sendMessage(conversationId: string, content: string) {
   const supabase = await createClient();
 
-  const { data: { user } } = await supabase.auth.getUser();
-  
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
   if (!user) {
-    return { error: 'You must be logged in to send messages' };
+    return { error: 'You must be logged in to send messages', message: null };
   }
 
-  const { error } = await supabase
+  const trimmed = content.trim();
+  if (!trimmed) {
+    return { error: 'Message cannot be empty', message: null };
+  }
+
+  const { data, error } = await supabase
     .from('messages')
     .insert({
       conversation_id: conversationId,
       sender_id: user.id,
-      content: content.trim(),
-    });
+      content: trimmed,
+    })
+    .select(`
+      *,
+      sender:profiles!messages_sender_id_fkey (
+        full_name
+      )
+    `)
+    .single();
 
-  if (error) {
+  if (error || !data) {
     console.error('Error sending message:', error);
-    return { error: 'Failed to send message. Please try again.' };
+    return { error: 'Failed to send message. Please try again.', message: null };
   }
 
   revalidatePath(`/chat/${conversationId}`);
-  return { success: true };
+  return { success: true, message: data, error: null };
 }
 
 export async function getConversations() {
   const supabase = await createClient();
 
-  const { data: { user } } = await supabase.auth.getUser();
-  
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
   if (!user) {
-    return { conversations: [], error: 'Not authenticated' };
+    return { conversations: [], currentUserId: null, error: 'Not authenticated' };
   }
 
   const { data, error } = await supabase
@@ -91,7 +110,8 @@ export async function getConversations() {
         title,
         images,
         listing_type,
-        price
+        price,
+        status
       ),
       buyer:profiles!conversations_buyer_id_fkey (
         full_name
@@ -105,33 +125,36 @@ export async function getConversations() {
 
   if (error) {
     console.error('Error fetching conversations:', error);
-    return { conversations: [], error: error.message };
+    return { conversations: [], currentUserId: user.id, error: error.message };
   }
 
-  return { conversations: data || [], error: null };
+  return { conversations: data || [], currentUserId: user.id, error: null };
 }
 
 export async function getConversation(conversationId: string) {
   const supabase = await createClient();
 
-  const { data: { user } } = await supabase.auth.getUser();
-  
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
   if (!user) {
     return { conversation: null, messages: [], error: 'Not authenticated' };
   }
 
-  // Get conversation with listing and participant details
   const { data: conversation, error: convError } = await supabase
     .from('conversations')
     .select(`
       *,
       listings (
         id,
+        user_id,
         title,
         images,
         price,
         listing_type,
-        campus_spot
+        campus_spot,
+        status
       ),
       buyer:profiles!conversations_buyer_id_fkey (
         full_name,
@@ -145,16 +168,14 @@ export async function getConversation(conversationId: string) {
     .eq('id', conversationId)
     .single();
 
-  if (convError) {
-    return { conversation: null, messages: [], error: convError.message };
+  if (convError || !conversation) {
+    return { conversation: null, messages: [], error: convError?.message || 'Not found' };
   }
 
-  // Verify user is part of this conversation
   if (conversation.buyer_id !== user.id && conversation.seller_id !== user.id) {
     return { conversation: null, messages: [], error: 'Unauthorized' };
   }
 
-  // Get messages
   const { data: messages, error: msgError } = await supabase
     .from('messages')
     .select(`

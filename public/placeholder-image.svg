@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600" fill="none">
+  <rect width="600" height="600" fill="#F1F5F9"/>
+  <rect x="190" y="190" width="220" height="170" rx="16" stroke="#94A3B8" stroke-width="10" fill="#E2E8F0"/>
+  <circle cx="250" cy="245" r="20" fill="#10D08A"/>
+  <path d="M210 340L280 270L330 320L365 285L400 340H210Z" fill="#009F6B" fill-opacity="0.7"/>
+  <text x="300" y="420" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="600" fill="#64748B">We-Swap Campus Item</text>
+</svg>

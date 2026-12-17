@@ -14,6 +14,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ||
+      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000")
+  ),
   title: "We-Swap | Campus Exchange Platform",
   description: "Hyper-localized student exchange platform. Reuse • Exchange • Connect. Zero AI, zero shipping, zero waste.",
   keywords: ["campus marketplace", "student exchange", "reuse", "sustainability", "peer-to-peer"],

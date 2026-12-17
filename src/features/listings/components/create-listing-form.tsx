@@ -3,20 +3,11 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ImageUploader } from './image-uploader';
-import { createListing } from '../actions';
+import { createListing, updateListing, type CategoryRecord } from '../actions';
+import { CAMPUS_MEETUP_ZONES, HANDOFF_TIME_SLOTS } from '@/lib/constants';
+import type { Database } from '@/types/database.types';
 
-const CATEGORIES = [
-  { id: 1, name: 'Textbooks', slug: 'textbooks' },
-  { id: 2, name: 'Electronics', slug: 'electronics' },
-  { id: 3, name: 'Dorm Furniture', slug: 'dorm-furniture' },
-  { id: 4, name: 'Lab Equipment', slug: 'lab-equipment' },
-  { id: 5, name: 'Clothing & Apparel', slug: 'clothing-apparel' },
-  { id: 6, name: 'Sports & Recreation', slug: 'sports-recreation' },
-  { id: 7, name: 'Kitchen & Appliances', slug: 'kitchen-appliances' },
-  { id: 8, name: 'Study Materials', slug: 'study-materials' },
-  { id: 9, name: 'Art Supplies', slug: 'art-supplies' },
-  { id: 10, name: 'Musical Instruments', slug: 'musical-instruments' },
-];
+type ListingRow = Database['public']['Tables']['listings']['Row'];
 
 const CONDITIONS = [
   { value: 'NEW', label: 'Brand New', description: 'Never used, original packaging' },
@@ -29,21 +20,51 @@ const LISTING_TYPES = [
   { value: 'SELL', label: 'Sell', icon: '💵', description: 'List for a price' },
   { value: 'DONATE', label: 'Donate', icon: '🎁', description: 'Give away for free' },
   { value: 'SWAP', label: 'Swap', icon: '🔁', description: 'Exchange for another item' },
-];
+] as const;
 
-const CAMPUS_SPOTS = [
-  'Campus Library Lobby',
-  'Engineering Building Gate',
-  'Student Union Center',
-  'Main Cafeteria Entrance',
-  'Sports Complex Lobby',
-  'Residential Hall Commons',
-];
+interface CreateListingFormProps {
+  categories: CategoryRecord[];
+  initialData?: ListingRow;
+}
 
-export function CreateListingForm() {
+export function CreateListingForm({ categories, initialData }: CreateListingFormProps) {
   const router = useRouter();
-  const [listingType, setListingType] = useState<'SELL' | 'DONATE' | 'SWAP'>('SELL');
-  const [images, setImages] = useState<string[]>([]);
+  const isEditing = Boolean(initialData);
+
+  const [listingType, setListingType] = useState<'SELL' | 'DONATE' | 'SWAP'>(
+    initialData?.listing_type || 'SELL'
+  );
+  const [images, setImages] = useState<string[]>(initialData?.images || []);
+  // Parse existing campus_spot (supports "Library • 14:00" or "Library")
+  const parseInitialSpotAndTime = (raw?: string) => {
+    if (!raw) return { spot: CAMPUS_MEETUP_ZONES[0].name, time: '12:00' };
+    const parts = raw.split(' • ');
+    const spot = parts[0] || CAMPUS_MEETUP_ZONES[0].name;
+    let time = '12:00';
+    if (parts[1]) {
+      const trimmed = parts[1].trim();
+      if (HANDOFF_TIME_SLOTS.includes(trimmed)) {
+        time = trimmed;
+      } else {
+        const match = trimmed.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+        if (match) {
+          let hour = parseInt(match[1], 10);
+          const min = match[2];
+          const period = match[3].toUpperCase();
+          if (period === 'PM' && hour !== 12) hour += 12;
+          if (period === 'AM' && hour === 12) hour = 0;
+          const converted = `${String(hour).padStart(2, '0')}:${min}`;
+          if (HANDOFF_TIME_SLOTS.includes(converted)) {
+            time = converted;
+          }
+        }
+      }
+    }
+    return { spot, time };
+  };
+
+  const initialHandoff = parseInitialSpotAndTime(initialData?.campus_spot);
+  const [handoffTime, setHandoffTime] = useState<string>(initialHandoff.time);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -53,45 +74,53 @@ export function CreateListingForm() {
     setError(null);
 
     const formData = new FormData(e.currentTarget);
-    
-    // Add images to form data
     formData.set('images', JSON.stringify(images));
+    formData.set('listing_type', listingType);
 
-    const result = await createListing(formData);
+    const spotOnly = ((formData.get('campus_spot') as string) || '').trim();
+    if (spotOnly && handoffTime) {
+      formData.set('campus_spot', `${spotOnly} • ${handoffTime}`);
+    }
 
-    if (result.error) {
+    const result = isEditing && initialData
+      ? await updateListing(initialData.id, formData)
+      : await createListing(formData);
+
+    if (result?.error) {
       setError(result.error);
       setLoading(false);
-    } else {
-      router.push('/browse');
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-3xl mx-auto space-y-8">
+    <form onSubmit={handleSubmit} className="max-w-3xl mx-auto space-y-8 bg-card border border-border rounded-2xl p-6 md:p-8 shadow-sm">
       {error && (
-        <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-lg text-destructive">
+        <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-lg text-sm text-destructive">
           {error}
         </div>
       )}
 
       {/* Images */}
-      <section className="space-y-4">
+      <section className="space-y-3">
         <div>
-          <h2 className="text-xl font-semibold mb-2">Photos</h2>
+          <h2 className="text-lg font-semibold">Photos</h2>
           <p className="text-sm text-muted-foreground">
-            Add up to 5 photos. First photo will be the cover image.
+            Add up to 5 photos. First photo will be the cover image (optional, a placeholder is used if skipped).
           </p>
         </div>
-        <ImageUploader onImagesChange={setImages} maxImages={5} />
+        <ImageUploader
+          onImagesChange={setImages}
+          initialImages={initialData?.images || []}
+          maxImages={5}
+        />
       </section>
 
       {/* Basic Info */}
       <section className="space-y-4">
-        <h2 className="text-xl font-semibold">Basic Information</h2>
+        <h2 className="text-lg font-semibold">Basic Information</h2>
 
         <div>
-          <label htmlFor="title" className="block text-sm font-medium mb-2">
+          <label htmlFor="title" className="block text-sm font-medium mb-1.5">
             Title *
           </label>
           <input
@@ -99,40 +128,45 @@ export function CreateListingForm() {
             name="title"
             type="text"
             required
+            minLength={3}
             maxLength={100}
-            className="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
-            placeholder="e.g., Calculus Textbook 8th Edition"
+            defaultValue={initialData?.title || ''}
+            className="w-full px-4 py-2.5 border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-ring"
+            placeholder="e.g., Stewart Calculus 8th Edition Textbook"
           />
         </div>
 
         <div>
-          <label htmlFor="description" className="block text-sm font-medium mb-2">
+          <label htmlFor="description" className="block text-sm font-medium mb-1.5">
             Description *
           </label>
           <textarea
             id="description"
             name="description"
             required
+            minLength={10}
             rows={4}
             maxLength={1000}
-            className="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring resize-none"
-            placeholder="Describe the item's condition, features, and any important details..."
+            defaultValue={initialData?.description || ''}
+            className="w-full px-4 py-2.5 border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-ring resize-none"
+            placeholder="Describe the item's condition, features, course code, or any helpful details..."
           />
         </div>
 
         <div className="grid md:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="category_id" className="block text-sm font-medium mb-2">
+            <label htmlFor="category_id" className="block text-sm font-medium mb-1.5">
               Category *
             </label>
             <select
               id="category_id"
               name="category_id"
               required
-              className="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+              defaultValue={initialData?.category_id ? String(initialData.category_id) : ''}
+              className="w-full px-4 py-2.5 border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-ring"
             >
               <option value="">Select a category</option>
-              {CATEGORIES.map((cat) => (
+              {categories.map((cat) => (
                 <option key={cat.id} value={cat.id}>
                   {cat.name}
                 </option>
@@ -141,19 +175,20 @@ export function CreateListingForm() {
           </div>
 
           <div>
-            <label htmlFor="condition" className="block text-sm font-medium mb-2">
+            <label htmlFor="condition" className="block text-sm font-medium mb-1.5">
               Condition *
             </label>
             <select
               id="condition"
               name="condition"
               required
-              className="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
+              defaultValue={initialData?.condition || ''}
+              className="w-full px-4 py-2.5 border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-ring"
             >
               <option value="">Select condition</option>
               {CONDITIONS.map((cond) => (
                 <option key={cond.value} value={cond.value}>
-                  {cond.label}
+                  {cond.label} — {cond.description}
                 </option>
               ))}
             </select>
@@ -163,36 +198,32 @@ export function CreateListingForm() {
 
       {/* Transaction Type */}
       <section className="space-y-4">
-        <h2 className="text-xl font-semibold">Transaction Type</h2>
+        <h2 className="text-lg font-semibold">Transaction Intent</h2>
 
-        <div className="grid md:grid-cols-3 gap-4">
+        <div className="grid sm:grid-cols-3 gap-3">
           {LISTING_TYPES.map((type) => (
-            <label
+            <button
               key={type.value}
-              className={`
-                relative flex flex-col items-center p-4 border-2 rounded-lg cursor-pointer transition-all
-                ${listingType === type.value ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'}
-              `}
+              type="button"
+              onClick={() => setListingType(type.value)}
+              className={`flex flex-col items-center p-4 border-2 rounded-xl transition-all ${
+                listingType === type.value
+                  ? 'border-primary bg-primary/10 shadow-sm'
+                  : 'border-border hover:border-primary/40 bg-background'
+              }`}
             >
-              <input
-                type="radio"
-                name="listing_type"
-                value={type.value}
-                checked={listingType === type.value}
-                onChange={(e) => setListingType(e.target.value as 'SELL' | 'DONATE' | 'SWAP')}
-                className="sr-only"
-              />
-              <span className="text-3xl mb-2">{type.icon}</span>
-              <span className="font-semibold mb-1">{type.label}</span>
-              <span className="text-xs text-muted-foreground text-center">{type.description}</span>
-            </label>
+              <span className="text-2xl mb-1.5">{type.icon}</span>
+              <span className="font-semibold text-sm">{type.label}</span>
+              <span className="text-xs text-muted-foreground text-center mt-0.5">
+                {type.description}
+              </span>
+            </button>
           ))}
         </div>
 
-        {/* Dynamic Fields Based on Type */}
         {listingType === 'SELL' && (
           <div>
-            <label htmlFor="price" className="block text-sm font-medium mb-2">
+            <label htmlFor="price" className="block text-sm font-medium mb-1.5">
               Price (USD) *
             </label>
             <input
@@ -202,16 +233,17 @@ export function CreateListingForm() {
               min="0"
               step="0.01"
               required
-              className="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
-              placeholder="0.00"
+              defaultValue={initialData?.price ?? ''}
+              className="w-full px-4 py-2.5 border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-ring"
+              placeholder="25.00"
             />
           </div>
         )}
 
         {listingType === 'SWAP' && (
           <div>
-            <label htmlFor="swap_preference" className="block text-sm font-medium mb-2">
-              What are you looking for? *
+            <label htmlFor="swap_preference" className="block text-sm font-medium mb-1.5">
+              What are you looking to swap for? *
             </label>
             <input
               id="swap_preference"
@@ -219,57 +251,90 @@ export function CreateListingForm() {
               type="text"
               required
               maxLength={200}
-              className="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
-              placeholder="e.g., Linear Algebra textbook or scientific calculator"
+              defaultValue={initialData?.swap_preference || ''}
+              className="w-full px-4 py-2.5 border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-ring"
+              placeholder="e.g., Linear Algebra textbook or TI-84 calculator"
             />
           </div>
         )}
 
         {listingType === 'DONATE' && (
-          <input type="hidden" name="price" value="0" />
+          <div className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-800">
+            🎁 This item will be listed as <strong>Free ($0.00)</strong> with a Donation badge. Thank you for supporting fellow students!
+            <input type="hidden" name="price" value="0" />
+          </div>
         )}
       </section>
 
-      {/* Meetup Location */}
-      <section className="space-y-4">
-        <h2 className="text-xl font-semibold">Meetup Location</h2>
-        <div>
-          <label htmlFor="campus_spot" className="block text-sm font-medium mb-2">
-            Safe Campus Spot *
-          </label>
-          <select
-            id="campus_spot"
-            name="campus_spot"
-            required
-            className="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"
-          >
-            {CAMPUS_SPOTS.map((spot) => (
-              <option key={spot} value={spot}>
-                {spot}
-              </option>
-            ))}
-          </select>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Choose a public, well-lit campus location for safe exchanges
-          </p>
+      {/* Meetup Location & Fixed Handoff Time */}
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">Campus Handoff Details</h2>
+        <div className="grid md:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="campus_spot" className="block text-sm font-medium mb-1.5">
+              Preferred Handoff Spot *
+            </label>
+            <select
+              id="campus_spot"
+              name="campus_spot"
+              required
+              defaultValue={initialHandoff.spot}
+              className="w-full px-4 py-2.5 border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-ring"
+            >
+              {CAMPUS_MEETUP_ZONES.map((zone) => (
+                <option key={zone.id} value={zone.name}>
+                  {zone.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="handoff_time" className="block text-sm font-medium mb-1.5">
+              Preferred Handoff Time (24h) *
+            </label>
+            <select
+              id="handoff_time"
+              name="handoff_time"
+              required
+              value={handoffTime}
+              onChange={(e) => setHandoffTime(e.target.value)}
+              className="w-full px-4 py-2.5 border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-ring"
+            >
+              {HANDOFF_TIME_SLOTS.map((slot) => (
+                <option key={slot} value={slot}>
+                  {slot}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
+        <p className="text-xs text-muted-foreground">
+          Choose a verified campus location and a specific fixed time for your handoff.
+        </p>
       </section>
 
-      {/* Submit Button */}
-      <div className="flex gap-4">
+      {/* Submit */}
+      <div className="flex gap-3 pt-2">
         <button
           type="button"
           onClick={() => router.back()}
-          className="flex-1 px-6 py-3 border border-border rounded-lg font-medium hover:bg-accent transition-colors"
+          className="flex-1 px-6 py-3 border border-border rounded-xl font-medium hover:bg-muted transition-colors"
         >
           Cancel
         </button>
         <button
           type="submit"
-          disabled={loading || images.length === 0}
-          className="flex-1 px-6 py-3 bg-gradient-to-r from-primary-mint to-primary-emerald text-white font-semibold rounded-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
+          disabled={loading}
+          className="flex-1 px-6 py-3 bg-gradient-to-r from-primary-mint to-primary-emerald text-white font-semibold rounded-xl hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity shadow-sm"
         >
-          {loading ? 'Creating...' : 'Create Listing'}
+          {loading
+            ? isEditing
+              ? 'Saving Changes...'
+              : 'Publishing...'
+            : isEditing
+            ? 'Save Changes'
+            : 'Publish Listing'}
         </button>
       </div>
     </form>

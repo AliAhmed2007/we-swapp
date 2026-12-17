@@ -143,46 +143,83 @@ export interface MeetupZone {
 
 export const CAMPUS_MEETUP_ZONES: MeetupZone[] = [
   {
-    id: 'main-library-lobby',
-    name: 'Main Library Lobby',
-    description: 'Well-lit, high-traffic area with seating',
-    hours: '7:00 AM - 11:00 PM',
-  },
-  {
-    id: 'student-union-gate',
-    name: 'Student Union Gate',
-    description: 'Central campus location, easy to find',
+    id: 'football-court',
+    name: 'Football court',
+    description: 'Open campus sports area with high visibility',
     hours: '8:00 AM - 10:00 PM',
   },
   {
-    id: 'engineering-hall',
-    name: 'Engineering Hall Main Entrance',
-    description: 'Near security desk, monitored area',
-    hours: '7:00 AM - 9:00 PM',
+    id: 'paddle-court',
+    name: 'Paddle court',
+    description: 'Outdoor courts area, easy to find',
+    hours: '8:00 AM - 10:00 PM',
   },
   {
-    id: 'campus-north-gate',
-    name: 'Campus North Gate',
-    description: 'Main entrance with security presence',
-    hours: '24/7',
+    id: 'grab-and-go',
+    name: 'Grab and Go',
+    description: 'Busy student grab-and-go spot',
+    hours: '8:00 AM - 8:00 PM',
   },
   {
-    id: 'rec-center-lobby',
-    name: 'Recreation Center Lobby',
-    description: 'Indoor space with staff on duty',
-    hours: '6:00 AM - 11:00 PM',
+    id: 'relish',
+    name: 'Relish',
+    description: 'Popular campus dining spot with seating',
+    hours: '8:00 AM - 8:00 PM',
   },
   {
-    id: 'dining-hall-commons',
-    name: 'Dining Hall Commons Area',
-    description: 'Public space with high foot traffic',
-    hours: '7:00 AM - 9:00 PM',
+    id: 'pick-up',
+    name: 'Pick up',
+    description: 'Central campus pickup point',
+    hours: '8:00 AM - 9:00 PM',
+  },
+  {
+    id: 'auditorium',
+    name: 'Auditorium',
+    description: 'Main auditorium entrance with high foot traffic',
+    hours: '8:00 AM - 9:00 PM',
+  },
+  {
+    id: 'varities',
+    name: 'Varities',
+    description: 'Campus hangout & food area',
+    hours: '8:00 AM - 8:00 PM',
+  },
+  {
+    id: 'sandwitch-station',
+    name: 'Sandwitch station',
+    description: 'Busy campus food station',
+    hours: '8:00 AM - 8:00 PM',
+  },
+  {
+    id: 'library',
+    name: 'Library',
+    description: 'Quiet, well-lit campus library entrance',
+    hours: '8:00 AM - 10:00 PM',
   },
 ];
 
 export const getMeetupZoneById = (id: string): MeetupZone | undefined => {
   return CAMPUS_MEETUP_ZONES.find((zone) => zone.id === id);
 };
+
+// Fixed 24-hour handoff time slots between 09:00 and 16:00 (no AM/PM)
+export const HANDOFF_TIME_SLOTS: string[] = [
+  '09:00',
+  '09:30',
+  '10:00',
+  '10:30',
+  '11:00',
+  '11:30',
+  '12:00',
+  '12:30',
+  '13:00',
+  '13:30',
+  '14:00',
+  '14:30',
+  '15:00',
+  '15:30',
+  '16:00',
+];
 
 // ============================================
 // PAGINATION & LIMITS
@@ -241,18 +278,17 @@ export const ROUTES = {
   BUY_FREE: '/buy-free',
   IMPACT: '/impact',
   LISTINGS_CREATE: '/listings/create',
+  LISTINGS_MINE: '/listings/mine',
   LISTINGS_DETAIL: (id: string) => `/listings/${id}`,
-  PROFILE: (username: string) => `/profile/${username}`,
-  SEARCH: '/search',
-  AUTH_LOGIN: '/auth/login',
-  AUTH_SIGNUP: '/auth/signup',
-  DASHBOARD: '/dashboard',
+  LISTINGS_EDIT: (id: string) => `/listings/${id}/edit`,
+  PROFILE: '/profile',
+  CHAT: '/chat',
+  ADMIN: '/admin',
+  AUTH_LOGIN: '/login',
+  AUTH_SIGNUP: '/register',
 } as const;
 
-// ============================================
-// EXPORT ALL
-// ============================================
-export default {
+const constants = {
   LISTING_TYPES,
   LISTING_CONDITIONS,
   CONDITION_LABELS,
@@ -271,3 +307,5 @@ export default {
   CONTACT,
   ROUTES,
 };
+
+export default constants;

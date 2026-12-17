@@ -1,37 +1,25 @@
-"use client";
+'use client';
 
 import { motion } from 'framer-motion';
-import { ListingCard } from './listing-card';
+import { ListingCard, type ListingWithRelations } from './listing-card';
 import { staggerContainerVariants, fadeInUpVariants } from '@/lib/animations';
-import type { Database } from '@/types/database.types';
-
-type Listing = Database['public']['Tables']['listings']['Row'] & {
-  profiles: {
-    full_name: string;
-    university_email: string;
-  } | null;
-  categories: {
-    name: string;
-    slug: string;
-  } | null;
-};
 
 interface ListingGridProps {
-  listings: Listing[];
+  listings: ListingWithRelations[];
   emptyMessage?: string;
 }
 
 export function ListingGrid({ listings, emptyMessage = 'No listings found' }: ListingGridProps) {
   if (listings.length === 0) {
     return (
-      <motion.div 
-        className="text-center py-16"
+      <motion.div
+        className="text-center py-16 bg-white border border-emerald-100 rounded-2xl shadow-sm"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
       >
         <svg
-          className="w-24 h-24 mx-auto mb-4 text-muted-foreground/30"
+          className="w-20 h-20 mx-auto mb-4 text-emerald-600/30"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -50,8 +38,8 @@ export function ListingGrid({ listings, emptyMessage = 'No listings found' }: Li
   }
 
   return (
-    <motion.div 
-      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+    <motion.div
+      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
       variants={staggerContainerVariants}
       initial="hidden"
       animate="visible"

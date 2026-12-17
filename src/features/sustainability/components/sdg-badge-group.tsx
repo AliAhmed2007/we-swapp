@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from 'framer-motion';
-import { fadeInUpVariants } from '@/lib/animations';
 
 interface SDGBadge {
   number: number;

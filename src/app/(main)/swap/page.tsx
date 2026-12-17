@@ -1,64 +1,88 @@
 import { Suspense } from 'react';
-import { getListings } from '@/features/listings/actions';
+import Link from 'next/link';
+import { Repeat } from 'lucide-react';
+import { getCategories, getListings } from '@/features/listings/actions';
+import { getUser } from '@/features/auth/actions';
 import { ListingGrid } from '@/features/listings/components/listing-grid';
 import { ListingFilters } from '@/features/listings/components/listing-filters';
+import { PageHero } from '@/components/ui/page-hero';
+import type { Database } from '@/types/database.types';
+
+export const dynamic = 'force-dynamic';
+
+type ListingCondition = Database['public']['Enums']['listing_condition'];
 
 export default async function SwapPage({
   searchParams,
 }: {
-  searchParams: { category?: string; search?: string };
+  searchParams: Promise<{
+    category?: string;
+    condition?: string;
+    spot?: string;
+    search?: string;
+    swapSearch?: string;
+  }>;
 }) {
-  const { listings } = await getListings({
-    type: 'SWAP',
-    category: searchParams.category ? parseInt(searchParams.category) : undefined,
-    search: searchParams.search,
-  });
+  const params = await searchParams;
+  const [{ listings }, categories, user] = await Promise.all([
+    getListings({
+      type: 'SWAP',
+      category: params.category ? parseInt(params.category, 10) : undefined,
+      condition: (params.condition as ListingCondition) || undefined,
+      campusSpot: params.spot || undefined,
+      search: params.search || undefined,
+      swapSearch: params.swapSearch || undefined,
+    }),
+    getCategories(),
+    getUser(),
+  ]);
 
   return (
-    <div className="container mx-auto px-4 py-12">
-      {/* Header */}
-      <div className="mb-8">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center text-2xl">
-            🔁
-          </div>
-          <div>
-            <h1 className="text-4xl font-bold">Swap Hub</h1>
-            <p className="text-muted-foreground">
-              Trade items directly with fellow students - zero money needed
-            </p>
-          </div>
+    <div>
+      <PageHero
+        badge="🔁 Direct Student-to-Student Trades"
+        title="Campus Swap Hub"
+        description="Trade textbooks, calculators, and dorm essentials directly with classmates — zero money needed."
+        variant="swap"
+        actions={
+          <Link
+            href="/listings/create"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-[#071a2b] bg-white rounded-xl hover:bg-sky-50 transition-colors shadow-lg"
+          >
+            <Repeat className="w-4 h-4" />
+            Post a Swap
+          </Link>
+        }
+      >
+        <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 backdrop-blur-md text-xs sm:text-sm text-sky-50">
+          💡 <strong>Pro Tip:</strong> Use the <em>Reverse Swap Filter</em> in the sidebar to search by what other students want in return.
         </div>
+      </PageHero>
 
-        {/* Info Banner */}
-        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-          <p className="text-sm text-blue-900 dark:text-blue-300">
-            💡 <span className="font-medium">How it works:</span> Browse items others want to swap, 
-            and see what they&apos;re looking for. If you have what they need, start a conversation!
-          </p>
-        </div>
-      </div>
+      <div className="container mx-auto px-4 py-10">
+        <div className="grid lg:grid-cols-4 gap-6">
+          <aside className="lg:col-span-1">
+            <Suspense fallback={<div className="p-4 rounded-xl border border-border bg-card">Loading filters...</div>}>
+              <ListingFilters
+                categories={categories}
+                basePath="/swap"
+                hideTypeFilter
+                showReverseSwapFilter
+                isAuthenticated={Boolean(user)}
+              />
+            </Suspense>
+          </aside>
 
-      <div className="grid lg:grid-cols-4 gap-6">
-        {/* Filters Sidebar */}
-        <aside className="lg:col-span-1">
-          <Suspense fallback={<div>Loading filters...</div>}>
-            <ListingFilters />
-          </Suspense>
-        </aside>
-
-        {/* Listings Grid */}
-        <main className="lg:col-span-3">
-          <div className="mb-4 flex items-center justify-between">
-            <div className="text-sm text-muted-foreground">
+          <main className="lg:col-span-3">
+            <div className="mb-4 text-sm font-medium text-muted-foreground">
               {listings.length} swap {listings.length === 1 ? 'opportunity' : 'opportunities'}
             </div>
-          </div>
-          <ListingGrid 
-            listings={listings}
-            emptyMessage="No swap listings available right now"
-          />
-        </main>
+            <ListingGrid
+              listings={listings}
+              emptyMessage="No swap listings match your filters right now"
+            />
+          </main>
+        </div>
       </div>
     </div>
   );

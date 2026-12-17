@@ -1,161 +1,197 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import { ArrowLeft, MapPin, Tag, Eye, CheckCircle2, Calendar } from 'lucide-react';
 import { getListing } from '@/features/listings/actions';
+import { getUser } from '@/features/auth/actions';
 import { ContactButtons } from '@/features/chat/components/contact-buttons';
+import { ListingGallery } from '@/features/listings/components/listing-gallery';
+import { ListingOwnerActions } from '@/features/listings/components/listing-owner-actions';
+import { ReportListingButton } from '@/features/listings/components/report-listing-button';
+import { formatRelativeTime } from '@/lib/utils';
 
-const CONDITION_LABELS = {
+export const dynamic = 'force-dynamic';
+
+const CONDITION_LABELS: Record<string, string> = {
   NEW: 'Brand New',
   LIKE_NEW: 'Like New',
   GOOD: 'Good',
   USED: 'Used',
 };
 
+const STATUS_BADGES: Record<string, { label: string; style: string }> = {
+  AVAILABLE: { label: 'Available', style: 'bg-emerald-100 text-emerald-800' },
+  RESERVED: { label: 'Reserved', style: 'bg-amber-100 text-amber-800' },
+  COMPLETED: { label: 'Completed', style: 'bg-blue-100 text-blue-800' },
+  ARCHIVED: { label: 'Archived', style: 'bg-slate-200 text-slate-700' },
+};
+
 export default async function ListingDetailPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
-  const { listing, error } = await getListing(params.id);
+  const { id } = await params;
+  const [{ listing, error }, user] = await Promise.all([getListing(id), getUser()]);
 
   if (error || !listing) {
     notFound();
   }
 
-  const mainImage = listing.images?.[0] || '/placeholder-image.jpg';
-  const additionalImages = listing.images?.slice(1) || [];
+  const isOwner = user?.id === listing.user_id;
+  const statusInfo = STATUS_BADGES[listing.status || 'AVAILABLE'] || STATUS_BADGES.AVAILABLE;
 
   return (
-    <div className="container mx-auto px-4 py-12">
+    <div className="container mx-auto px-4 py-10">
       <div className="max-w-6xl mx-auto">
-        {/* Back Button */}
         <Link
           href="/browse"
-          className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground mb-6 transition-colors"
+          className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors"
         >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
+          <ArrowLeft className="w-4 h-4" />
           Back to Browse
         </Link>
 
-        <div className="grid lg:grid-cols-2 gap-8">
-          {/* Images */}
-          <div className="space-y-4">
-            <div className="aspect-square rounded-xl overflow-hidden bg-muted">
-              <img
-                src={mainImage}
-                alt={listing.title}
-                className="w-full h-full object-cover"
-              />
-            </div>
-            
-            {additionalImages.length > 0 && (
-              <div className="grid grid-cols-4 gap-2">
-                {additionalImages.map((img, idx) => (
-                  <div key={idx} className="aspect-square rounded-lg overflow-hidden bg-muted">
-                    <img
-                      src={img}
-                      alt={`${listing.title} ${idx + 2}`}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+        <div className="grid lg:grid-cols-2 gap-8 lg:gap-10">
+          {/* Interactive Image Gallery */}
+          <ListingGallery images={listing.images || []} title={listing.title} />
 
           {/* Details */}
           <div className="space-y-6">
-            {/* Header */}
             <div>
-              <div className="flex items-center gap-2 mb-2">
+              <div className="flex flex-wrap items-center gap-2 mb-3">
                 {listing.listing_type === 'SELL' && (
-                  <span className="px-3 py-1 bg-primary text-primary-foreground text-sm font-semibold rounded-full">
+                  <span className="px-3 py-1 bg-slate-900 text-white text-xs font-semibold rounded-full">
                     For Sale
                   </span>
                 )}
                 {listing.listing_type === 'DONATE' && (
-                  <span className="px-3 py-1 bg-green-500 text-white text-sm font-semibold rounded-full">
-                    Free
+                  <span className="px-3 py-1 bg-emerald-600 text-white text-xs font-semibold rounded-full">
+                    🎁 Free Donation
                   </span>
                 )}
                 {listing.listing_type === 'SWAP' && (
-                  <span className="px-3 py-1 bg-blue-500 text-white text-sm font-semibold rounded-full">
-                    Swap
+                  <span className="px-3 py-1 bg-blue-600 text-white text-xs font-semibold rounded-full">
+                    🔁 Swap Only
                   </span>
                 )}
-                <span className="px-3 py-1 bg-muted text-foreground text-sm rounded-full">
-                  {CONDITION_LABELS[listing.condition as keyof typeof CONDITION_LABELS]}
+                <span className="px-3 py-1 bg-muted text-foreground text-xs font-medium rounded-full">
+                  {CONDITION_LABELS[listing.condition] || listing.condition}
+                </span>
+                <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusInfo.style}`}>
+                  {statusInfo.label}
                 </span>
               </div>
 
-              <h1 className="text-3xl font-bold mb-2">{listing.title}</h1>
-              
+              <h1 className="text-3xl font-bold mb-3">{listing.title}</h1>
+
               {listing.listing_type === 'SELL' && (
-                <div className="text-4xl font-bold text-primary">
-                  ${listing.price?.toFixed(2)}
+                <div className="text-4xl font-bold text-foreground">
+                  ${Number(listing.price || 0).toFixed(2)}
                 </div>
               )}
               {listing.listing_type === 'DONATE' && (
-                <div className="text-3xl font-bold text-green-600">Free to Good Home</div>
+                <div className="text-3xl font-bold text-emerald-600">Free to Good Home</div>
               )}
-              {listing.listing_type === 'SWAP' && listing.swap_preference && (
-                <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                  <p className="text-sm font-medium text-blue-900 dark:text-blue-300 mb-1">
-                    Looking to swap for:
+              {listing.listing_type === 'SWAP' && (
+                <div className="p-4 bg-blue-50 border border-blue-200 rounded-xl">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-blue-900 mb-1">
+                    Looking to swap for
                   </p>
-                  <p className="text-blue-700 dark:text-blue-400">{listing.swap_preference}</p>
+                  <p className="text-blue-800 font-medium">
+                    {listing.swap_preference || 'Open to campus trade offers'}
+                  </p>
                 </div>
               )}
             </div>
 
             {/* Description */}
             <div>
-              <h2 className="text-xl font-semibold mb-2">Description</h2>
-              <p className="text-muted-foreground whitespace-pre-wrap">{listing.description}</p>
+              <h2 className="text-base font-semibold mb-2">Description</h2>
+              <p className="text-muted-foreground whitespace-pre-wrap leading-relaxed">
+                {listing.description}
+              </p>
             </div>
 
-            {/* Details */}
-            <div className="border-t border-b border-border py-4 space-y-3">
-              <div className="flex items-center gap-3">
-                <svg className="w-5 h-5 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
-                </svg>
-                <span className="text-sm">
-                  <span className="font-medium">Category:</span> {listing.categories?.name}
+            {/* Metadata */}
+            <div className="border-y border-border py-4 grid sm:grid-cols-2 gap-3 text-sm">
+              <div className="flex items-center gap-2.5">
+                <Tag className="w-4 h-4 text-primary-emerald flex-shrink-0" />
+                <span>
+                  <span className="text-muted-foreground">Category:</span>{' '}
+                  <strong className="font-medium">{listing.categories?.name}</strong>
                 </span>
               </div>
-
-              <div className="flex items-center gap-3">
-                <svg className="w-5 h-5 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-                <span className="text-sm">
-                  <span className="font-medium">Meetup Location:</span> {listing.campus_spot}
+              <div className="flex items-center gap-2.5">
+                <MapPin className="w-4 h-4 text-primary-emerald flex-shrink-0" />
+                <span>
+                  <span className="text-muted-foreground">Pickup:</span>{' '}
+                  <strong className="font-medium">{listing.campus_spot}</strong>
                 </span>
               </div>
+              <div className="flex items-center gap-2.5">
+                <Eye className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                <span className="text-muted-foreground">
+                  {(listing.views_count || 0) + 1} views
+                </span>
+              </div>
+              {listing.created_at && (
+                <div className="flex items-center gap-2.5">
+                  <Calendar className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                  <span className="text-muted-foreground">
+                    Listed {formatRelativeTime(listing.created_at)}
+                  </span>
+                </div>
+              )}
             </div>
 
-            {/* Seller Info */}
+            {/* Seller Card */}
             {listing.profiles && (
-              <div className="bg-muted rounded-lg p-4">
-                <h3 className="font-semibold mb-2">Listed by</h3>
-                <p className="text-sm font-medium">{listing.profiles.full_name}</p>
-                {listing.profiles.campus_location && (
-                  <p className="text-sm text-muted-foreground">{listing.profiles.campus_location}</p>
-                )}
+              <div className="bg-muted/60 border border-border rounded-xl p-4 flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-xs text-muted-foreground mb-0.5">Listed by</p>
+                  <div className="flex items-center gap-1.5">
+                    <p className="font-semibold">{listing.profiles.full_name}</p>
+                    {listing.profiles.is_verified && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium bg-emerald-100 text-emerald-800 rounded-full">
+                        <CheckCircle2 className="w-3 h-3" />
+                        Verified Student
+                      </span>
+                    )}
+                  </div>
+                  {listing.profiles.campus_location && (
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      📍 {listing.profiles.campus_location}
+                    </p>
+                  )}
+                </div>
               </div>
             )}
 
-            {/* Contact Buttons */}
-            <ContactButtons 
-              listingId={listing.id}
-              sellerId={listing.user_id}
-              sellerEmail={listing.profiles?.university_email || ''}
-              listingTitle={listing.title}
-              campusSpot={listing.campus_spot}
-            />
+            {/* Owner Management OR Buyer Contact */}
+            {isOwner ? (
+              <ListingOwnerActions
+                listingId={listing.id}
+                currentStatus={listing.status || 'AVAILABLE'}
+              />
+            ) : listing.status === 'AVAILABLE' || listing.status === 'RESERVED' ? (
+              <div className="space-y-4">
+                <ContactButtons
+                  listingId={listing.id}
+                  sellerId={listing.user_id}
+                  sellerPhone={listing.profiles?.phone_number || null}
+                  listingTitle={listing.title}
+                  campusSpot={listing.campus_spot}
+                  isAuthenticated={Boolean(user)}
+                />
+                <div className="flex justify-end">
+                  <ReportListingButton listingId={listing.id} />
+                </div>
+              </div>
+            ) : (
+              <div className="p-4 rounded-xl bg-muted border border-border text-sm text-muted-foreground text-center">
+                This listing is marked as <strong>{listing.status}</strong> and is no longer accepting inquiries.
+              </div>
+            )}
           </div>
         </div>
       </div>

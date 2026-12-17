@@ -1,38 +1,101 @@
-"use client";
+'use client';
 
+import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { Download, Printer, Trophy, Cloud, Recycle, DollarSign, Repeat } from 'lucide-react';
 import { MetricCard } from '@/features/sustainability/components/metric-card';
 import { CategoryBreakdown } from '@/features/sustainability/components/category-breakdown';
 import { SDGBadgeGroup } from '@/features/sustainability/components/sdg-badge-group';
 import { AnimatedNumber } from '@/features/sustainability/components/animated-number';
+import { PageHero } from '@/components/ui/page-hero';
+import { ImpactInfoButton } from '@/features/sustainability/components/impact-info-button';
 import { staggerContainerVariants, fadeInUpVariants } from '@/lib/animations';
-import type { SustainabilityTotals, CategoryImpact } from '@/features/sustainability/actions';
+import type {
+  SustainabilityTotals,
+  CategoryImpact,
+  EcoLeader,
+} from '@/features/sustainability/actions';
 
 interface ImpactClientProps {
   totals: SustainabilityTotals;
   categoryData: CategoryImpact[];
+  leaders: EcoLeader[];
 }
 
-export function ImpactClient({ totals, categoryData }: ImpactClientProps) {
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 py-8">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <motion.div 
-          className="mb-8"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-        >
-          <h1 className="text-3xl font-bold text-foreground mb-2">Campus Sustainability Impact</h1>
-          <p className="text-muted-foreground">
-            Tracking the collective environmental and economic impact of our campus exchange community
-          </p>
-        </motion.div>
+export function ImpactClient({ totals, categoryData, leaders }: ImpactClientProps) {
+  const handleExportCsv = () => {
+    const headers = [
+      'Category',
+      'Completed Exchanges',
+      'Waste Diverted (kg)',
+      'CO2e Avoided (kg)',
+      'Student Money Saved (USD)',
+    ];
+    const rows = categoryData.map((c) => [
+      `"${c.categoryName.replace(/"/g, '""')}"`,
+      c.transactionCount,
+      c.wasteKg.toFixed(2),
+      c.co2AvoidedKg.toFixed(2),
+      c.moneySaved.toFixed(2),
+    ]);
+    rows.push([
+      '"TOTAL"',
+      totals.totalTransactions,
+      totals.totalWasteDiverted.toFixed(2),
+      totals.totalCo2Avoided.toFixed(2),
+      totals.totalMoneySaved.toFixed(2),
+    ]);
 
-        {/* Metric Cards */}
-        <motion.div 
-          className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 mb-8"
+    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `we-swap-campus-sdg-report-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#f4f8f6]">
+      <PageHero
+        badge="🌱 UN SDG 12 & 13 Live Telemetry"
+        title="Campus Sustainability Impact"
+        description="Real-time environmental diversion, carbon avoidance, and student financial savings powered by our campus circular economy."
+        variant="impact"
+        actions={
+          <div className="flex flex-wrap gap-2 print:hidden">
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-white/12 hover:bg-white/20 border border-white/25 rounded-xl backdrop-blur-sm transition-colors"
+            >
+              <Download className="w-4 h-4 text-[#10d08a]" />
+              Export CSV
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-bold text-[#051b14] bg-white hover:bg-emerald-50 rounded-xl transition-colors shadow-lg"
+            >
+              <Printer className="w-4 h-4" />
+              Print / Save PDF
+            </button>
+          </div>
+        }
+      />
+
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+            Live Campus Metrics
+          </h2>
+          <ImpactInfoButton />
+        </div>
+
+        {/* 4 Metric Cards */}
+        <motion.div
+          className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
           variants={staggerContainerVariants}
           initial="hidden"
           animate="visible"
@@ -42,111 +105,171 @@ export function ImpactClient({ totals, categoryData }: ImpactClientProps) {
               title="Waste Diverted"
               value={<AnimatedNumber value={totals.totalWasteDiverted} decimals={1} />}
               unit="kg"
-              description="Items kept out of landfills"
-              icon={
-                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                </svg>
-              }
+              description="Solid waste kept out of landfills"
+              icon={<Recycle className="h-6 w-6" />}
             />
           </motion.div>
-          
+
+          <motion.div variants={fadeInUpVariants}>
+            <MetricCard
+              title="CO₂e Avoided"
+              value={<AnimatedNumber value={totals.totalCo2Avoided} decimals={1} />}
+              unit="kg"
+              description="Upstream manufacturing emissions saved"
+              icon={<Cloud className="h-6 w-6" />}
+            />
+          </motion.div>
+
           <motion.div variants={fadeInUpVariants}>
             <MetricCard
               title="Money Saved"
               value={<AnimatedNumber value={totals.totalMoneySaved} decimals={0} prefix="$" />}
               unit="USD"
-              description="Value retained in student community"
-              icon={
-                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              }
+              description="Retained in the student community"
+              icon={<DollarSign className="h-6 w-6" />}
             />
           </motion.div>
-          
+
           <motion.div variants={fadeInUpVariants}>
             <MetricCard
-              title="Transactions"
+              title="Exchanges Completed"
               value={<AnimatedNumber value={totals.totalTransactions} />}
               unit="items"
-              description="Successfully exchanged"
-              icon={
-                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-                </svg>
-              }
+              description="Successfully recirculated on campus"
+              icon={<Repeat className="h-6 w-6" />}
             />
           </motion.div>
         </motion.div>
 
-        {/* Empty State */}
         {totals.totalTransactions === 0 && (
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.3 }}
-            className="rounded-lg border border-border bg-card p-12 text-center mb-8 shadow-sm"
-          >
-            <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-              <svg className="h-8 w-8 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-              </svg>
-            </div>
-            <h3 className="text-lg font-semibold text-foreground mb-2">Start Making an Impact</h3>
-            <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-              Once students complete their first exchanges, we&apos;ll start tracking our collective sustainability metrics here
+          <div className="rounded-2xl border border-emerald-200/70 bg-gradient-to-r from-white via-emerald-50/50 to-white p-8 text-center shadow-sm">
+            <h3 className="text-lg font-bold text-foreground mb-2">
+              Ready to Record Campus Impact
+            </h3>
+            <p className="text-sm text-muted-foreground mb-5 max-w-lg mx-auto">
+              Whenever a student marks a listing as <strong>Completed</strong>, our PostgreSQL
+              sustainability trigger automatically logs waste diverted, CO₂e avoided, and student
+              savings here in real time.
             </p>
-            <motion.a 
+            <Link
               href="/browse"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              className="inline-flex items-center gap-2 rounded-lg bg-primary text-primary-foreground px-4 py-2 text-sm font-medium hover:opacity-90 transition-opacity"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-primary-mint to-primary-emerald text-white px-5 py-2.5 text-sm font-semibold hover:opacity-90 transition-opacity shadow-sm"
             >
-              Browse Listings
-            </motion.a>
-          </motion.div>
+              Browse Campus Listings
+            </Link>
+          </div>
         )}
 
-        {/* Category Breakdown & SDGs */}
-        {totals.totalTransactions > 0 && (
-          <motion.div 
-            className="grid gap-6 lg:grid-cols-2"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-          >
+        {/* Category Breakdown & UN SDG Alignment */}
+        <div className="grid gap-6 lg:grid-cols-2">
+          {categoryData.length > 0 ? (
             <CategoryBreakdown categories={categoryData} />
-            <SDGBadgeGroup />
-          </motion.div>
-        )}
-
-        {/* Info Section */}
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.2 }}
-          className="mt-8 rounded-lg border border-border bg-card p-6 shadow-sm"
-        >
-          <h3 className="text-lg font-semibold text-foreground mb-4">How We Calculate Impact</h3>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <h4 className="font-medium text-primary mb-2">Waste Diverted</h4>
+          ) : (
+            <div className="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm flex flex-col justify-center">
+              <h3 className="text-lg font-bold mb-2">Impact by Category</h3>
               <p className="text-sm text-muted-foreground">
-                Each item category has an estimated weight. When an item is exchanged instead of discarded, 
-                we count that weight as diverted from landfills.
+                Category diversion charts will populate automatically after the first completed
+                campus exchange.
               </p>
             </div>
+          )}
+          <SDGBadgeGroup />
+        </div>
+
+        {/* Campus Hall of Fame Leaderboard */}
+        <section className="relative overflow-hidden rounded-2xl border border-emerald-200/70 bg-white p-6 shadow-sm">
+          <div
+            className="pointer-events-none absolute -right-16 -top-16 w-48 h-48 rounded-full blur-3xl opacity-20"
+            style={{ background: 'radial-gradient(circle, #f59e0b 0%, transparent 70%)' }}
+          />
+          <div className="relative z-10 flex items-center gap-3 mb-5">
+            <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+              <Trophy className="w-5 h-5" />
+            </div>
             <div>
-              <h4 className="font-medium text-primary mb-2">Money Saved</h4>
-              <p className="text-sm text-muted-foreground">
-                For donations and swaps, we use average retail value. For sales, we use the actual price. 
-                This represents money kept within the student community.
+              <h3 className="text-lg font-bold">Campus Sustainability Hall of Fame</h3>
+              <p className="text-xs text-muted-foreground">
+                Top student contributors by waste diverted through swaps, donations, and resale
               </p>
             </div>
           </div>
-        </motion.div>
+
+          {leaders.length === 0 ? (
+            <p className="text-sm text-muted-foreground py-4">
+              Be the first student on the leaderboard by completing an exchange!
+            </p>
+          ) : (
+            <div className="divide-y divide-border">
+              {leaders.map((leader, idx) => (
+                <div
+                  key={leader.sellerId}
+                  className="py-3.5 flex items-center justify-between gap-4"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 ${
+                        idx === 0
+                          ? 'bg-amber-100 text-amber-800'
+                          : idx === 1
+                          ? 'bg-slate-200 text-slate-700'
+                          : idx === 2
+                          ? 'bg-orange-100 text-orange-800'
+                          : 'bg-muted text-muted-foreground'
+                      }`}
+                    >
+                      #{idx + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-semibold text-sm truncate">{leader.fullName}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {leader.exchangesCount}{' '}
+                        {leader.exchangesCount === 1 ? 'exchange' : 'exchanges'} completed
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right flex-shrink-0">
+                    <p className="text-sm font-bold text-primary-emerald">
+                      {leader.wasteDivertedKg.toFixed(1)} kg diverted
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      ${Math.round(leader.moneySaved)} saved
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Methodology */}
+        <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-white to-emerald-50/40 p-6 shadow-sm">
+          <h3 className="text-lg font-bold text-foreground mb-4">
+            Impact Calculation Methodology
+          </h3>
+          <div className="grid gap-4 sm:grid-cols-3 text-sm text-muted-foreground">
+            <div className="p-4 rounded-xl bg-white/80 border border-emerald-100">
+              <h4 className="font-semibold text-emerald-800 mb-1">Solid Waste Diverted</h4>
+              <p>
+                Calculated using category-specific baseline unit weights whenever a listing is
+                marked as Completed.
+              </p>
+            </div>
+            <div className="p-4 rounded-xl bg-white/80 border border-emerald-100">
+              <h4 className="font-semibold text-emerald-800 mb-1">Avoided CO₂e Emissions</h4>
+              <p>
+                Electronics avoid ~30 kg CO₂e per device; textbooks avoid ~1.8 kg CO₂e/kg; general
+                goods avoid ~2.0 kg CO₂e/kg.
+              </p>
+            </div>
+            <div className="p-4 rounded-xl bg-white/80 border border-emerald-100">
+              <h4 className="font-semibold text-emerald-800 mb-1">Student Savings</h4>
+              <p>
+                Donations preserve full retail value, swaps preserve 1.5× mutual trade value, and
+                resale saves the discount below retail.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
