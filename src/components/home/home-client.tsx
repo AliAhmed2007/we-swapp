@@ -8,7 +8,7 @@ import {
   Recycle,
   Repeat,
   Heart,
-  DollarSign,
+  Banknote,
   Sparkles,
   MapPin,
   ShieldCheck,
@@ -20,8 +20,10 @@ import {
 import { ROUTES } from '@/lib/constants';
 import { fadeInUpVariants, staggerContainerVariants, buttonTapProps } from '@/lib/animations';
 import { ListingCard, type ListingWithRelations } from '@/features/listings/components/listing-card';
+import { DemoNotice } from '@/components/ui/demo-notice';
+import { formatEgp } from '@/lib/utils';
 import { NetworkBackground } from '@/components/ui/network-background';
-import type { SustainabilityTotals } from '@/features/sustainability/actions';
+import type { SustainabilityTotals } from '@/features/sustainability/impact';
 
 interface HomeClientProps {
   totals: SustainabilityTotals;
@@ -164,7 +166,7 @@ export function HomeClient({ totals, recentListings, isAuthenticated }: HomeClie
                       Campus Circular Exchange
                     </div>
                     <p className="text-sm font-semibold text-white">
-                      Textbooks, Tech &amp; Dorm Gear — Local &amp; Zero Waste
+                      Textbooks, Lab Coats &amp; Calculators
                     </p>
                   </div>
                 </motion.div>
@@ -180,7 +182,7 @@ export function HomeClient({ totals, recentListings, isAuthenticated }: HomeClie
                 <motion.div variants={fadeInUpVariants}>
                   <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#061c17]/40 backdrop-blur-md border border-[#10d08a]/35 text-xs font-semibold tracking-wide text-emerald-100">
                     <Sparkles className="w-3.5 h-3.5 text-[#10d08a]" />
-                    Built for University Students
+                    Built for SUT Students
                   </span>
                 </motion.div>
 
@@ -201,8 +203,8 @@ export function HomeClient({ totals, recentListings, isAuthenticated }: HomeClie
                   variants={fadeInUpVariants}
                   className="text-base sm:text-lg text-emerald-50/90 max-w-lg leading-relaxed"
                 >
-                  Your hyper-local campus exchange community. Swap textbooks, claim free dorm
-                  essentials, or buy directly from classmates — zero shipping, zero middleman fees,
+                  Your hyper-local campus exchange community. Swap textbooks, claim free lab
+                  coats, or buy directly from classmates — zero shipping, zero middleman fees,
                   all right on campus.
                 </motion.p>
 
@@ -225,7 +227,7 @@ export function HomeClient({ totals, recentListings, isAuthenticated }: HomeClie
                       href={isAuthenticated ? ROUTES.LISTINGS_CREATE : '/register'}
                       className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 text-base font-semibold text-white bg-[#061c17]/40 backdrop-blur-md border border-white/30 rounded-xl hover:bg-[#061c17]/65 transition-colors"
                     >
-                      {isAuthenticated ? '+ List an Item' : 'Join Free with .edu'}
+                      {isAuthenticated ? '+ List an Item' : 'Join Free with your SUT email'}
                     </Link>
                   </motion.div>
                 </motion.div>
@@ -244,7 +246,7 @@ export function HomeClient({ totals, recentListings, isAuthenticated }: HomeClie
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <Leaf className="w-4 h-4 text-[#10d08a]" />
-                    UN SDG 12 &amp; 13 Impact
+                    UN SDG 4, 10, 12 &amp; 13
                   </span>
                 </motion.div>
               </motion.div>
@@ -254,8 +256,9 @@ export function HomeClient({ totals, recentListings, isAuthenticated }: HomeClie
 
         {/* FULL-WIDTH BOTTOM METRICS + QUICK CTA FLEX BAR (Replaces the empty white bottom row!) */}
         <div className="relative z-30 w-full bg-[#061c17]/95 backdrop-blur-xl border-t border-emerald-400/20">
-          <div className="w-full px-4 lg:px-10 py-4 flex flex-wrap items-center justify-between gap-4">
-            {/* Live Campus Metrics */}
+          <DemoNotice className="px-4 lg:px-10 pt-3 text-amber-200" />
+          <div className="w-full px-4 lg:px-10 pt-3 pb-4 flex flex-wrap items-center justify-between gap-4">
+            {/* Demo campus metrics */}
             <div className="flex flex-wrap items-center gap-5 sm:gap-8 lg:gap-10">
               <div className="flex items-center gap-2.5">
                 <span className="w-9 h-9 rounded-lg bg-[#10d08a]/15 border border-[#10d08a]/25 flex items-center justify-center text-[#10d08a]">
@@ -287,11 +290,11 @@ export function HomeClient({ totals, recentListings, isAuthenticated }: HomeClie
 
               <div className="flex items-center gap-2.5">
                 <span className="w-9 h-9 rounded-lg bg-[#10d08a]/15 border border-[#10d08a]/25 flex items-center justify-center text-[#10d08a]">
-                  <DollarSign className="w-4 h-4" />
+                  <Banknote className="w-4 h-4" />
                 </span>
                 <div>
                   <div className="text-lg font-extrabold text-white leading-none">
-                    ${Math.round(totals.totalMoneySaved).toLocaleString()}
+                    {formatEgp(totals.totalMoneySaved)}
                   </div>
                   <div className="text-[11px] text-emerald-200/75 mt-0.5">Student Savings</div>
                 </div>
@@ -359,7 +362,7 @@ export function HomeClient({ totals, recentListings, isAuthenticated }: HomeClie
                   Latest Campus Listings
                 </h2>
                 <p className="text-muted-foreground mt-1">
-                  Freshly posted textbooks, electronics, dorm essentials, and more
+                  Textbooks, calculators, lab coats and drafting kits
                 </p>
               </div>
               <Link
@@ -402,7 +405,7 @@ export function HomeClient({ totals, recentListings, isAuthenticated }: HomeClie
               Three Ways to Share on Campus
             </h2>
             <p className="text-muted-foreground">
-              Whether you want to trade a textbook, pass on a desk lamp, or grab affordable gear.
+              Whether you want to trade a textbook, pass on a lab coat, or buy a calculator for less.
             </p>
           </div>
 
@@ -421,7 +424,7 @@ export function HomeClient({ totals, recentListings, isAuthenticated }: HomeClie
               >
                 <div className="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-emerald-100/70 group-hover:scale-125 transition-transform duration-300" />
                 <div className="relative w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-700 text-white rounded-2xl flex items-center justify-center shadow-md">
-                  <DollarSign className="w-6 h-6" />
+                  <Banknote className="w-6 h-6" />
                 </div>
                 <h3 className="relative text-xl font-bold text-slate-900">Buy &amp; Sell</h3>
                 <p className="relative text-muted-foreground text-sm leading-relaxed">
@@ -447,7 +450,7 @@ export function HomeClient({ totals, recentListings, isAuthenticated }: HomeClie
                 <h3 className="relative text-xl font-bold text-slate-900">Swap Items</h3>
                 <p className="relative text-muted-foreground text-sm leading-relaxed">
                   Trade directly with other students. Exchange textbooks, calculators, and lab gear
-                  without spending a single dollar.
+                  without spending any money.
                 </p>
                 <span className="relative inline-flex items-center gap-1 text-xs font-bold text-blue-700 pt-1">
                   Open Swap Hub <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
@@ -493,14 +496,14 @@ export function HomeClient({ totals, recentListings, isAuthenticated }: HomeClie
           <NetworkBackground className="absolute inset-0" opacity={0.4} />
           <div className="relative z-10 max-w-2xl mx-auto">
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-white/12 border border-white/20 text-emerald-100 mb-4">
-              🌱 UN SDG 12 &amp; SDG 13 Aligned
+              🌱 UN SDG 4, 10, 12 &amp; 13 • Egypt Vision 2030
             </span>
             <h2 className="text-3xl md:text-4xl font-extrabold mb-4 tracking-tight">
               Making Campus Sustainable, One Exchange at a Time
             </h2>
             <p className="text-base md:text-lg text-emerald-50/90 mb-8">
-              Every item you reuse helps reduce landfill waste and carbon emissions. Explore live
-              campus diversion totals, category breakdowns, and our Student Hall of Fame.
+              Every item you reuse helps reduce landfill waste and carbon emissions. Explore our
+              demo diversion totals, category breakdowns, and our Student Hall of Fame.
             </p>
             <motion.div {...buttonTapProps}>
               <Link

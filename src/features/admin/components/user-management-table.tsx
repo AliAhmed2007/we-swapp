@@ -93,7 +93,7 @@ export function UserManagementTable({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name, .edu email, or campus spot..."
+            placeholder="Search by name, SUT email, or campus spot..."
             className="w-full pl-9 pr-3 py-2 text-sm border border-border rounded-lg bg-card focus:outline-none focus:ring-2 focus:ring-ring"
           />
         </div>

@@ -12,7 +12,7 @@ export default async function CreateListingPage() {
       <PageHero
         badge="✨ Share with Campus"
         title="List an Item"
-        description="Post textbooks, electronics, dorm essentials, or free donations in under a minute."
+        description="Post textbooks, calculators, lab coats, or free donations in under a minute."
         variant="emerald"
       />
       <div className="container mx-auto px-4 py-10">

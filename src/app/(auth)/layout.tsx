@@ -43,7 +43,7 @@ export default function AuthLayout({
                 <span className="text-[#10d08a]">Circular Economy</span>
               </h2>
               <p className="text-xs text-emerald-100/85 mt-2 leading-relaxed">
-                Swap textbooks, claim free dorm essentials, and save money while keeping campus
+                Swap textbooks, claim free lab coats, and save money while keeping campus
                 waste out of landfills.
               </p>
             </div>
@@ -51,7 +51,7 @@ export default function AuthLayout({
             <div className="space-y-2.5 pt-2 border-t border-white/15 text-xs text-emerald-50/90">
               <div className="flex items-center gap-2.5">
                 <ShieldCheck className="w-4 h-4 text-[#10d08a] flex-shrink-0" />
-                <span>Verified university students only</span>
+                <span>SUT students only (@sutech.edu.eg)</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <MapPin className="w-4 h-4 text-[#10d08a] flex-shrink-0" />
@@ -59,7 +59,7 @@ export default function AuthLayout({
               </div>
               <div className="flex items-center gap-2.5">
                 <Leaf className="w-4 h-4 text-[#10d08a] flex-shrink-0" />
-                <span>Live UN SDG 12 &amp; 13 impact tracking</span>
+                <span>Prototype impact dashboard: UN SDG 4, 10, 12 &amp; 13</span>
               </div>
             </div>
           </div>

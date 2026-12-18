@@ -42,7 +42,7 @@ export default async function BrowsePage({
       <PageHero
         badge="Campus Marketplace"
         title="Browse All Listings"
-        description="Discover textbooks, electronics, dorm gear, and free donations shared by fellow students across campus."
+        description="Find textbooks, calculators, lab coats and free donations from fellow students."
         variant="emerald"
         actions={
           <Link

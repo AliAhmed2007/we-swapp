@@ -7,7 +7,7 @@ import { ContactButtons } from '@/features/chat/components/contact-buttons';
 import { ListingGallery } from '@/features/listings/components/listing-gallery';
 import { ListingOwnerActions } from '@/features/listings/components/listing-owner-actions';
 import { ReportListingButton } from '@/features/listings/components/report-listing-button';
-import { formatRelativeTime } from '@/lib/utils';
+import { formatEgp, formatRelativeTime } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -86,7 +86,7 @@ export default async function ListingDetailPage({
 
               {listing.listing_type === 'SELL' && (
                 <div className="text-4xl font-bold text-foreground">
-                  ${Number(listing.price || 0).toFixed(2)}
+                  {formatEgp(listing.price)}
                 </div>
               )}
               {listing.listing_type === 'DONATE' && (

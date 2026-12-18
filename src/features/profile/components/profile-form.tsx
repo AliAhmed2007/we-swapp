@@ -71,7 +71,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
             name="phone_number"
             type="tel"
             defaultValue={profile.phone_number || ''}
-            placeholder="+1 555 123 4567"
+            placeholder="+20 1XX XXX XXXX"
             className="w-full px-3.5 py-2 border border-border rounded-lg bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
           />
           <p className="text-[11px] text-muted-foreground mt-1">
@@ -109,7 +109,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
           rows={3}
           maxLength={300}
           defaultValue={profile.bio || ''}
-          placeholder="e.g., Computer Science Junior • Usually around Engineering Hall"
+          placeholder="e.g., Computer Science Junior • Usually around the Library"
           className="w-full px-3.5 py-2 border border-border rounded-lg bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring resize-none"
         />
       </div>

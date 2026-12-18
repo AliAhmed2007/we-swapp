@@ -42,7 +42,7 @@ export default async function SwapPage({
       <PageHero
         badge="🔁 Direct Student-to-Student Trades"
         title="Campus Swap Hub"
-        description="Trade textbooks, calculators, and dorm essentials directly with classmates — zero money needed."
+        description="Trade textbooks, calculators, and lab gear directly with classmates — zero money needed."
         variant="swap"
         actions={
           <Link

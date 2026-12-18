@@ -21,6 +21,18 @@ const sdgs: SDGBadge[] = [
     title: 'Climate Action',
     color: 'bg-green-700',
     description: 'Take urgent action to combat climate change and its impacts'
+  },
+  {
+    number: 4,
+    title: 'Quality Education',
+    color: 'bg-red-700',
+    description: 'Affordable course tools so more students can take part'
+  },
+  {
+    number: 10,
+    title: 'Reduced Inequalities',
+    color: 'bg-pink-700',
+    description: 'Lower prices and free donations for students who need them'
   }
 ];
 
@@ -29,7 +41,7 @@ export function SDGBadgeGroup() {
     <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
       <h3 className="text-lg font-semibold text-foreground mb-4">UN Sustainable Development Goals</h3>
       <p className="text-sm text-muted-foreground mb-6">
-        We-Swap directly contributes to these global sustainability targets
+        The goals We-Swap is designed to support
       </p>
       
       <div className="grid gap-4 sm:grid-cols-2">
@@ -38,7 +50,7 @@ export function SDGBadgeGroup() {
             key={sdg.number}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.2, duration: 0.4 }}
+            transition={{ delay: index * 0.1, duration: 0.4 }}
             whileHover={{ y: -4 }}
             className="rounded-lg border border-border bg-background p-4 hover:shadow-md transition-all"
           >
@@ -65,8 +77,11 @@ export function SDGBadgeGroup() {
         transition={{ delay: 0.5, duration: 0.4 }}
         className="mt-6 rounded-lg bg-success/10 border border-success/30 p-4"
       >
-        <p className="text-sm text-success-foreground">
-          🌱 Every transaction on We-Swap helps build a more sustainable campus community
+        <h4 className="text-sm font-semibold text-foreground mb-1">
+          🌍 Egypt Vision 2030: Environmental dimension
+        </h4>
+        <p className="text-xs text-muted-foreground">
+          Waste management and resource efficiency: course items are reused instead of thrown away.
         </p>
       </motion.div>
     </div>

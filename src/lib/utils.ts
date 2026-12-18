@@ -34,27 +34,9 @@ export function getWhatsAppHandshakeUrl(
   return `https://wa.me/${cleanPhone}?text=${encodedMessage}`;
 }
 
-/**
- * Format a price for display
- * @param price - Price in dollars
- * @param includeDecimals - Whether to include cents (default: false)
- */
-export function formatPrice(price: number, includeDecimals = false): string {
-  if (price === 0) return 'Free';
-  
-  if (includeDecimals) {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-    }).format(price);
-  }
-  
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(price);
+/** Format an amount in Egyptian pounds, e.g. "1,250 EGP" */
+export function formatEgp(amount: number | string | null | undefined): string {
+  return `${Number(amount || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })} EGP`;
 }
 
 /**
@@ -139,17 +121,11 @@ export function slugify(text: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-/**
- * Calculate estimated CO2 savings from reusing an item
- * Based on avg_weight_kg and production carbon intensity
- * @param weightKg - Weight of the item in kilograms
- * @returns Estimated CO2 saved in kg
- */
-export function calculateCO2Savings(weightKg: number): number {
-  // Average carbon intensity for manufacturing: 5 kg CO2 per kg of product
-  // This is a simplified estimate for campus items
-  const carbonIntensityFactor = 5;
-  return Math.round(weightKg * carbonIntensityFactor * 10) / 10;
+export const SUT_EMAIL_ERROR = 'Please use your SUT email, ending in @sutech.edu.eg.';
+
+/** Only SUT addresses can register. The database enforces the same rule. */
+export function isSutEmail(email: string): boolean {
+  return /^[^\s@]+@sutech\.edu\.eg$/i.test(email.trim());
 }
 
 /**

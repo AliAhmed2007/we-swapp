@@ -3,12 +3,13 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient, hasSupabaseAuthCookie } from '@/lib/supabase/server';
+import { isSutEmail, SUT_EMAIL_ERROR } from '@/lib/utils';
 import { isSupabaseReachable } from '@/lib/supabase/health';
 
 function formatAuthError(message: string): string {
   const lower = message.toLowerCase();
   if (lower.includes('email address') && lower.includes('invalid')) {
-    return 'Supabase blocked this email (short/common test addresses like name@gmail.com are rejected by Supabase anti-bounce rules). Please use your real email or a university email like yourname@university.edu.';
+    return 'This email address was rejected. Please use your real SUT email, like yourname@sutech.edu.eg.';
   }
   if (lower.includes('rate limit') || lower.includes('too many')) {
     return 'Supabase free-tier email rate limit reached. For demo testing, turn OFF "Confirm email" in Supabase → Authentication → Providers → Email.';
@@ -23,6 +24,11 @@ function formatAuthError(message: string): string {
 }
 
 export async function signUp(formData: FormData) {
+  const email = ((formData.get('email') as string) || '').trim().toLowerCase();
+  if (!isSutEmail(email)) {
+    return { error: SUT_EMAIL_ERROR };
+  }
+
   if (!(await isSupabaseReachable())) {
     return {
       error:
@@ -30,13 +36,8 @@ export async function signUp(formData: FormData) {
     };
   }
 
-  const email = ((formData.get('email') as string) || '').trim().toLowerCase();
   const password = (formData.get('password') as string) || '';
   const fullName = ((formData.get('full_name') as string) || '').trim();
-
-  if (!email || !email.includes('@')) {
-    return { error: 'Please enter a valid email address.' };
-  }
 
   try {
     const supabase = await createClient();

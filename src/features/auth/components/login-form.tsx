@@ -54,7 +54,7 @@ export function LoginForm() {
                 autoComplete="email"
                 required
                 className="w-full pl-10 pr-3.5 py-2.5 text-sm border border-border rounded-xl bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-mint transition-colors"
-                placeholder="you@university.edu"
+                placeholder="you@sutech.edu.eg"
               />
             </div>
           </div>

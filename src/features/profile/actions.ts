@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
+import { estimateCo2Kg } from '@/features/sustainability/impact';
 import type { Database } from '@/types/database.types';
 
 type ListingType = Database['public']['Enums']['listing_type'];
@@ -106,13 +107,8 @@ export async function getUserImpactAndBadges(userId: string) {
   const totalCo2Avoided =
     Math.round(
       safeLogs.reduce((sum, l) => {
-        const w = Number(l.waste_diverted_kg || 0);
-        const slug = ((l.categories as { slug?: string } | null)?.slug || '').toLowerCase();
-        if (slug.includes('electronic')) return sum + 30;
-        if (slug.includes('textbook') || slug.includes('study') || slug.includes('school')) {
-          return sum + w * 1.8;
-        }
-        return sum + w * 2.0;
+        const slug = (l.categories as { slug?: string } | null)?.slug;
+        return sum + estimateCo2Kg(slug, Number(l.waste_diverted_kg || 0));
       }, 0) * 10
     ) / 10;
   const swapCount = safeLogs.filter((l) => l.transaction_type === 'SWAP').length;

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { MessageCircle, ChevronRight } from 'lucide-react';
 import { getConversations } from '@/features/chat/actions';
+import { formatEgp } from '@/lib/utils';
 import { PageHero } from '@/components/ui/page-hero';
 
 export const dynamic = 'force-dynamic';
@@ -11,7 +12,7 @@ export default async function ChatPage() {
   return (
     <div>
       <PageHero
-        badge="💬 Live Realtime Messaging"
+        badge="💬 Student Messaging"
         title="Campus Messages"
         description="Coordinate safe, verified campus meetups and direct peer-to-peer exchanges."
         variant="slate"
@@ -77,7 +78,7 @@ export default async function ChatPage() {
                           <div className="flex items-center gap-2 text-xs">
                             {listing.listing_type === 'SELL' && (
                               <span className="font-semibold text-foreground">
-                                ${Number(listing.price || 0).toFixed(2)}
+                                {formatEgp(listing.price)}
                               </span>
                             )}
                             {listing.listing_type === 'DONATE' && (

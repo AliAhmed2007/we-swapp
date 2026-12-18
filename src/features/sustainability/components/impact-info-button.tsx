@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Info, X, Recycle, DollarSign, Cloud, CheckCircle2 } from 'lucide-react';
+import { Info, X, Recycle, Banknote, Cloud, CheckCircle2 } from 'lucide-react';
 
 interface ImpactInfoButtonProps {
   label?: string;
@@ -9,15 +9,15 @@ interface ImpactInfoButtonProps {
 }
 
 const CATEGORY_BASELINES = [
-  { name: 'Furniture', weight: '15.0 kg', value: '$200' },
-  { name: 'Musical Instruments', weight: '3.0 kg', value: '$300' },
-  { name: 'Kitchen & Dining', weight: '2.0 kg', value: '$40' },
-  { name: 'Sports & Outdoors', weight: '1.5 kg', value: '$60' },
-  { name: 'Textbooks', weight: '1.2 kg', value: '$80' },
-  { name: 'Home Decor / Other', weight: '1.0 kg', value: '$35 / $20' },
-  { name: 'Electronics', weight: '0.5 kg', value: '$150' },
-  { name: 'Clothing', weight: '0.3 kg', value: '$25' },
-  { name: 'School Supplies', weight: '0.2 kg', value: '$15' },
+  { name: 'Furniture', weight: '15.0 kg', value: '1,500 EGP' },
+  { name: 'Musical Instruments', weight: '3.0 kg', value: '2,500 EGP' },
+  { name: 'Kitchen & Dining', weight: '2.0 kg', value: '400 EGP' },
+  { name: 'Sports & Outdoors', weight: '1.5 kg', value: '400 EGP' },
+  { name: 'Textbooks', weight: '1.2 kg', value: '200 EGP' },
+  { name: 'Home Decor / Other', weight: '1.0 kg', value: '250 / 200 EGP' },
+  { name: 'Electronics', weight: '0.5 kg', value: '600 EGP' },
+  { name: 'Clothing', weight: '0.3 kg', value: '250 EGP' },
+  { name: 'School Supplies', weight: '0.2 kg', value: '300 EGP' },
 ];
 
 export function ImpactInfoButton({
@@ -90,13 +90,13 @@ export function ImpactInfoButton({
                   CO₂e Avoided
                 </div>
                 <p className="text-slate-600 leading-relaxed">
-                  <strong>Electronics:</strong> 30 kg/device. <strong>Books/Supplies:</strong> 1.8× weight. <strong>Other goods:</strong> 2.0× weight.
+                  <strong>Electronics:</strong> 30 kg/device. <strong>Books/Supplies:</strong> 1.8× weight. <strong>Other goods:</strong> 2.0× weight. Source: team planning estimates.
                 </p>
               </div>
 
               <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/70 space-y-1.5">
                 <div className="font-bold text-amber-900 flex items-center gap-1.5">
-                  <DollarSign className="w-4 h-4 text-amber-600" />
+                  <Banknote className="w-4 h-4 text-amber-600" />
                   Community Savings
                 </div>
                 <p className="text-slate-600 leading-relaxed">
@@ -135,7 +135,7 @@ export function ImpactInfoButton({
             <div className="flex items-center justify-between pt-1 text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-primary-emerald" />
-                Aligned with UN SDG 12 &amp; SDG 13
+                Aligned with UN SDG 4, 10, 12 &amp; 13
               </span>
               <button
                 type="button"

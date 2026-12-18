@@ -1,7 +1,8 @@
 "use client";
 
 import { motion } from 'framer-motion';
-import type { CategoryImpact } from '../actions';
+import { formatEgp } from '@/lib/utils';
+import type { CategoryImpact } from '../impact';
 
 interface CategoryBreakdownProps {
   categories: CategoryImpact[];
@@ -37,7 +38,7 @@ export function CategoryBreakdown({ categories }: CategoryBreakdownProps) {
                 <span className="font-medium text-foreground">{category.categoryName}</span>
                 <div className="flex items-center gap-4">
                   <span className="text-muted-foreground">{category.wasteKg.toFixed(1)} kg</span>
-                  <span className="text-primary font-semibold">${category.moneySaved.toFixed(0)}</span>
+                  <span className="text-primary font-semibold">{formatEgp(category.moneySaved)}</span>
                 </div>
               </div>
               <div className="h-2 rounded-full bg-muted overflow-hidden">
@@ -49,7 +50,7 @@ export function CategoryBreakdown({ categories }: CategoryBreakdownProps) {
                   transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: index * 0.1 }}
                 />
               </div>
-              <p className="text-xs text-muted-foreground">{category.transactionCount} transactions</p>
+              <p className="text-xs text-muted-foreground">{category.transactionCount} {category.transactionCount === 1 ? 'exchange' : 'exchanges'} • {category.co2AvoidedKg.toFixed(1)} kg CO₂e</p>
             </motion.div>
           );
         })}

@@ -64,7 +64,7 @@ export function SavedSearchesList({ initialSearches }: SavedSearchesListProps) {
               {search.listing_type && <span>Type: {search.listing_type}</span>}
               {search.categories?.name && <span>Category: {search.categories.name}</span>}
               {search.max_price !== null && (
-                <span>{search.max_price === 0 ? 'Free Only' : `Max $${search.max_price}`}</span>
+                <span>{search.max_price === 0 ? 'Free Only' : `Max ${search.max_price} EGP`}</span>
               )}
             </div>
           </div>

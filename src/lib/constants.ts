@@ -41,97 +41,6 @@ export const CONDITION_DESCRIPTIONS: Record<ListingCondition, string> = {
 };
 
 // ============================================
-// CATEGORIES
-// ============================================
-export interface Category {
-  slug: string;
-  name: string;
-  icon: string;
-  avg_weight_kg: number;
-  avg_value_usd: number;
-  description?: string;
-}
-
-export const CATEGORIES: Category[] = [
-  {
-    slug: 'textbooks',
-    name: 'Textbooks & Study Materials',
-    icon: '📚',
-    avg_weight_kg: 1.2,
-    avg_value_usd: 75,
-    description: 'Course books, study guides, and reference materials',
-  },
-  {
-    slug: 'electronics',
-    name: 'Electronics & Gadgets',
-    icon: '💻',
-    avg_weight_kg: 0.8,
-    avg_value_usd: 150,
-    description: 'Laptops, tablets, chargers, and accessories',
-  },
-  {
-    slug: 'furniture',
-    name: 'Furniture & Decor',
-    icon: '🪑',
-    avg_weight_kg: 15.0,
-    avg_value_usd: 120,
-    description: 'Dorm furniture, lamps, and room decorations',
-  },
-  {
-    slug: 'clothing',
-    name: 'Clothing & Accessories',
-    icon: '👕',
-    avg_weight_kg: 0.5,
-    avg_value_usd: 30,
-    description: 'Apparel, shoes, bags, and fashion accessories',
-  },
-  {
-    slug: 'sports',
-    name: 'Sports & Outdoors',
-    icon: '⚽',
-    avg_weight_kg: 2.0,
-    avg_value_usd: 60,
-    description: 'Sports equipment, bikes, and outdoor gear',
-  },
-  {
-    slug: 'kitchen',
-    name: 'Kitchen & Appliances',
-    icon: '🍳',
-    avg_weight_kg: 3.5,
-    avg_value_usd: 45,
-    description: 'Cookware, small appliances, and utensils',
-  },
-  {
-    slug: 'stationery',
-    name: 'Stationery & Supplies',
-    icon: '✏️',
-    avg_weight_kg: 0.3,
-    avg_value_usd: 15,
-    description: 'Notebooks, pens, planners, and art supplies',
-  },
-  {
-    slug: 'media',
-    name: 'Music & Entertainment',
-    icon: '🎵',
-    avg_weight_kg: 0.4,
-    avg_value_usd: 25,
-    description: 'Instruments, speakers, games, and media',
-  },
-  {
-    slug: 'other',
-    name: 'Other',
-    icon: '📦',
-    avg_weight_kg: 1.0,
-    avg_value_usd: 40,
-    description: 'Miscellaneous items',
-  },
-];
-
-export const getCategoryBySlug = (slug: string): Category | undefined => {
-  return CATEGORIES.find((cat) => cat.slug === slug);
-};
-
-// ============================================
 // CAMPUS SAFE MEETUP ZONES
 // ============================================
 export interface MeetupZone {
@@ -179,14 +88,14 @@ export const CAMPUS_MEETUP_ZONES: MeetupZone[] = [
     hours: '8:00 AM - 9:00 PM',
   },
   {
-    id: 'varities',
-    name: 'Varities',
+    id: 'varieties',
+    name: 'Varieties',
     description: 'Campus hangout & food area',
     hours: '8:00 AM - 8:00 PM',
   },
   {
-    id: 'sandwitch-station',
-    name: 'Sandwitch station',
+    id: 'sandwich-station',
+    name: 'Sandwich station',
     description: 'Busy campus food station',
     hours: '8:00 AM - 8:00 PM',
   },
@@ -293,7 +202,6 @@ const constants = {
   LISTING_CONDITIONS,
   CONDITION_LABELS,
   CONDITION_DESCRIPTIONS,
-  CATEGORIES,
   CAMPUS_MEETUP_ZONES,
   DEFAULT_PAGE_SIZE,
   MAX_PAGE_SIZE,

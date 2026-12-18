@@ -224,7 +224,7 @@ export function CreateListingForm({ categories, initialData }: CreateListingForm
         {listingType === 'SELL' && (
           <div>
             <label htmlFor="price" className="block text-sm font-medium mb-1.5">
-              Price (USD) *
+              Price (EGP) *
             </label>
             <input
               id="price"
@@ -235,7 +235,7 @@ export function CreateListingForm({ categories, initialData }: CreateListingForm
               required
               defaultValue={initialData?.price ?? ''}
               className="w-full px-4 py-2.5 border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-ring"
-              placeholder="25.00"
+              placeholder="200"
             />
           </div>
         )}
@@ -253,14 +253,14 @@ export function CreateListingForm({ categories, initialData }: CreateListingForm
               maxLength={200}
               defaultValue={initialData?.swap_preference || ''}
               className="w-full px-4 py-2.5 border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-ring"
-              placeholder="e.g., Linear Algebra textbook or TI-84 calculator"
+              placeholder="e.g., Linear Algebra textbook or Casio fx-991 calculator"
             />
           </div>
         )}
 
         {listingType === 'DONATE' && (
           <div className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-800">
-            🎁 This item will be listed as <strong>Free ($0.00)</strong> with a Donation badge. Thank you for supporting fellow students!
+            🎁 This item will be listed as <strong>Free</strong> with a Donation badge. Thank you for supporting fellow students!
             <input type="hidden" name="price" value="0" />
           </div>
         )}

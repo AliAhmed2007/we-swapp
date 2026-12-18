@@ -73,27 +73,27 @@ export default async function BuyFreePage({
                 : 'bg-white/12 hover:bg-white/20 text-white border border-white/20 backdrop-blur-sm'
             }`}
           >
-            🎁 $0 Free Only
+            🎁 Free Only
           </Link>
           <Link
-            href="/buy-free?priceMax=10"
+            href="/buy-free?priceMax=200"
             className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
-              activeChip === '10'
+              activeChip === '200'
                 ? 'bg-white text-[#062018] shadow-md'
                 : 'bg-white/12 hover:bg-white/20 text-white border border-white/20 backdrop-blur-sm'
             }`}
           >
-            Under $10
+            Under 200 EGP
           </Link>
           <Link
-            href="/buy-free?priceMax=25"
+            href="/buy-free?priceMax=500"
             className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
-              activeChip === '25'
+              activeChip === '500'
                 ? 'bg-white text-[#062018] shadow-md'
                 : 'bg-white/12 hover:bg-white/20 text-white border border-white/20 backdrop-blur-sm'
             }`}
           >
-            Under $25
+            Under 500 EGP
           </Link>
         </div>
       </PageHero>

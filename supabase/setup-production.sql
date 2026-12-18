@@ -151,19 +151,19 @@ DO $$ BEGIN
   ALTER PUBLICATION supabase_realtime ADD TABLE public.messages;
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
--- 5. Seed Categories
+-- 5. Seed Categories. avg_value_usd keeps its original name but stores EGP.
 INSERT INTO public.categories (name, slug, avg_weight_kg, avg_value_usd) VALUES
-  ('Electronics', 'electronics', 0.50, 150.00),
-  ('Textbooks', 'textbooks', 1.20, 80.00),
-  ('Furniture', 'furniture', 15.00, 200.00),
-  ('Clothing', 'clothing', 0.30, 25.00),
-  ('Kitchen & Dining', 'kitchen-dining', 2.00, 40.00),
-  ('Sports & Outdoors', 'sports-outdoors', 1.50, 60.00),
-  ('School Supplies', 'school-supplies', 0.20, 15.00),
-  ('Home Decor', 'home-decor', 1.00, 35.00),
-  ('Musical Instruments', 'musical-instruments', 3.00, 300.00),
-  ('Other', 'other', 1.00, 20.00)
-ON CONFLICT (slug) DO NOTHING;
+  ('Electronics', 'electronics', 0.50, 600.00),
+  ('Textbooks', 'textbooks', 1.20, 200.00),
+  ('Furniture', 'furniture', 15.00, 1500.00),
+  ('Clothing', 'clothing', 0.30, 250.00),
+  ('Kitchen & Dining', 'kitchen-dining', 2.00, 400.00),
+  ('Sports & Outdoors', 'sports-outdoors', 1.50, 400.00),
+  ('School Supplies', 'school-supplies', 0.20, 300.00),
+  ('Home Decor', 'home-decor', 1.00, 250.00),
+  ('Musical Instruments', 'musical-instruments', 3.00, 2500.00),
+  ('Other', 'other', 1.00, 200.00)
+ON CONFLICT (slug) DO UPDATE SET avg_value_usd = EXCLUDED.avg_value_usd;
 
 -- 6. Storage Bucket & Policies
 INSERT INTO storage.buckets (id, name, public)
@@ -210,6 +210,30 @@ CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW
   EXECUTE FUNCTION public.handle_new_user();
+
+-- Only @sutech.edu.eg addresses can register
+CREATE OR REPLACE FUNCTION public.enforce_sut_email()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND NEW.email IS NOT DISTINCT FROM OLD.email THEN
+    RETURN NEW;
+  END IF;
+  IF NEW.email IS NULL OR lower(NEW.email) !~ '^[^@[:space:]]+@sutech[.]edu[.]eg$' THEN
+    RAISE EXCEPTION 'Only @sutech.edu.eg email addresses can register';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS enforce_sut_email ON auth.users;
+CREATE TRIGGER enforce_sut_email
+  BEFORE INSERT OR UPDATE OF email ON auth.users
+  FOR EACH ROW
+  EXECUTE FUNCTION public.enforce_sut_email();
 
 CREATE OR REPLACE FUNCTION public.log_transaction_impact()
 RETURNS TRIGGER AS $$
@@ -389,4 +413,4 @@ CREATE POLICY "Users can manage own saved searches" ON public.saved_searches FOR
   TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
 
 -- Tip: After signing up your first account, promote yourself to admin with:
--- UPDATE public.profiles SET role = 'ADMIN' WHERE university_email = 'your-email@university.edu';
+-- UPDATE public.profiles SET role = 'ADMIN' WHERE university_email = 'your-email@sutech.edu.eg';

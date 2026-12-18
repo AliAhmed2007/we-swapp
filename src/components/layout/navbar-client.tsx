@@ -245,7 +245,7 @@ export function NavbarClient({ user, isAdmin = false, navLinks }: NavbarClientPr
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search textbooks, calculators, dorm lamps..."
+                placeholder="Search textbooks, calculators, lab coats..."
                 className="flex-1 bg-transparent text-foreground placeholder:text-muted-foreground focus:outline-none text-base"
               />
               <button

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { MapPin, Tag, ArrowLeftRight, CheckCircle2 } from 'lucide-react';
+import { formatEgp } from '@/lib/utils';
 import { cardHoverProps } from '@/lib/animations';
 import type { Database } from '@/types/database.types';
 
@@ -91,7 +92,7 @@ export function ListingCard({ listing }: ListingCardProps) {
             <div className="pt-1">
               {listing.listing_type === 'SELL' && (
                 <div className="text-xl font-bold text-foreground">
-                  ${Number(listing.price || 0).toFixed(2)}
+                  {formatEgp(listing.price)}
                 </div>
               )}
               {listing.listing_type === 'DONATE' && (

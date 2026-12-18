@@ -97,7 +97,7 @@ export default async function ConversationPage({
           </p>
         </div>
 
-        {/* Live Realtime Chat Window */}
+        {/* Chat window */}
         <ChatWindow
           conversationId={id}
           currentUserId={user.id}

@@ -48,7 +48,7 @@ export function ChatWindow({
 
   return (
     <div className="flex flex-col h-[560px] bg-card border-x border-b border-border rounded-b-xl shadow-sm">
-      {/* Live status bar */}
+      {/* Connection status bar */}
       <div className="px-4 py-1.5 border-b border-border bg-muted/40 flex items-center justify-between text-[11px] text-muted-foreground">
         <span>Always meet in a public, well-lit campus meetup spot.</span>
         <span className="inline-flex items-center gap-1.5">
@@ -57,7 +57,7 @@ export function ChatWindow({
               connected ? 'bg-emerald-500' : 'bg-amber-400'
             }`}
           />
-          {connected ? 'Live' : 'Connecting...'}
+          {connected ? 'Connected' : 'Connecting...'}
         </span>
       </div>
 

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { User, Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { isSutEmail, SUT_EMAIL_ERROR } from '@/lib/utils';
 import { signUp } from '../actions';
 
 export function RegisterForm() {
@@ -15,6 +16,12 @@ export function RegisterForm() {
     setLoading(true);
     setError(null);
     setSuccessMessage(null);
+
+    if (!isSutEmail((formData.get('email') as string) || '')) {
+      setError(SUT_EMAIL_ERROR);
+      setLoading(false);
+      return;
+    }
 
     const password = formData.get('password') as string;
     const confirmPassword = formData.get('confirm_password') as string;
@@ -72,14 +79,14 @@ export function RegisterForm() {
                 type="text"
                 required
                 className="w-full pl-10 pr-3.5 py-2.5 text-sm border border-border rounded-xl bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-mint transition-colors"
-                placeholder="Alex Chen"
+                placeholder="Your full name"
               />
             </div>
           </div>
 
           <div>
             <label htmlFor="email" className="block text-xs font-semibold text-slate-700 mb-1">
-              University Email
+              SUT Email
             </label>
             <div className="relative">
               <Mail className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -90,7 +97,7 @@ export function RegisterForm() {
                 autoComplete="email"
                 required
                 className="w-full pl-10 pr-3.5 py-2.5 text-sm border border-border rounded-xl bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-mint transition-colors"
-                placeholder="you@university.edu"
+                placeholder="you@sutech.edu.eg"
               />
             </div>
           </div>

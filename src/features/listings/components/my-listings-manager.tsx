@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { CheckCircle2, Clock, Edit3, Trash2, RotateCcw, Plus, Eye } from 'lucide-react';
+import { formatEgp } from '@/lib/utils';
 import { updateListingStatus, deleteListing } from '../actions';
 import type { ListingWithRelations } from './listing-card';
 import type { Database } from '@/types/database.types';
@@ -148,7 +149,7 @@ export function MyListingsManager({ initialListings }: MyListingsManagerProps) {
                   <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                     <span>
                       {item.listing_type === 'SELL'
-                        ? `$${Number(item.price || 0).toFixed(2)}`
+                        ? formatEgp(item.price)
                         : item.listing_type === 'DONATE'
                         ? '🎁 Free'
                         : '🔁 Swap'}

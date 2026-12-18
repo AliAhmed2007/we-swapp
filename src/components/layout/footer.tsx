@@ -34,13 +34,15 @@ export function Footer() {
               helping university students buy, sell, swap, and donate goods with zero shipping
               and zero waste.
             </p>
-            <div className="flex items-center gap-2 text-xs pt-1">
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#10d08a]/15 text-[#10d08a] border border-[#10d08a]/25 font-medium">
-                UN SDG 12
-              </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-400/15 text-emerald-200 border border-emerald-400/25 font-medium">
-                UN SDG 13
-              </span>
+            <div className="flex flex-wrap items-center gap-2 text-xs pt-1">
+              {['UN SDG 4', 'UN SDG 10', 'UN SDG 12', 'UN SDG 13', 'Egypt Vision 2030'].map((label) => (
+                <span
+                  key={label}
+                  className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#10d08a]/15 text-[#10d08a] border border-[#10d08a]/25 font-medium"
+                >
+                  {label}
+                </span>
+              ))}
             </div>
           </div>
 

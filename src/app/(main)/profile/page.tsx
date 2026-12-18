@@ -1,10 +1,11 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { Award, Package, Leaf, DollarSign, Repeat, Shield, ArrowRight } from 'lucide-react';
+import { Award, Package, Leaf, Banknote, Repeat, Shield, ArrowRight } from 'lucide-react';
 import { getMyProfile, getUserImpactAndBadges, getSavedSearches } from '@/features/profile/actions';
 import { getListings } from '@/features/listings/actions';
 import { ProfileForm } from '@/features/profile/components/profile-form';
 import { SavedSearchesList } from '@/features/profile/components/saved-searches-list';
+import { formatEgp } from '@/lib/utils';
 import { PageHero } from '@/components/ui/page-hero';
 import { ImpactInfoButton } from '@/features/sustainability/components/impact-info-button';
 
@@ -89,10 +90,10 @@ export default async function ProfilePage() {
             </div>
             <div className="bg-white border border-emerald-100 rounded-2xl p-5 shadow-sm">
               <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground mb-1">
-                <DollarSign className="w-4 h-4 text-primary-emerald" />
+                <Banknote className="w-4 h-4 text-primary-emerald" />
                 Est. Community Savings
               </div>
-              <div className="text-3xl font-extrabold text-slate-900">${Math.round(impact.totalMoneySaved)}</div>
+              <div className="text-3xl font-extrabold text-slate-900">{formatEgp(Math.round(impact.totalMoneySaved))}</div>
             </div>
             <div className="bg-white border border-emerald-100 rounded-2xl p-5 shadow-sm">
               <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground mb-1">

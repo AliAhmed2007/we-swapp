@@ -12,7 +12,7 @@ type ListingType = Database['public']['Enums']['listing_type'];
 
 const LISTING_TYPES = [
   { value: '', label: 'All' },
-  { value: 'SELL', label: '💵 For Sale' },
+  { value: 'SELL', label: '🏷️ For Sale' },
   { value: 'DONATE', label: '🎁 Free' },
   { value: 'SWAP', label: '🔁 Swap' },
 ];
@@ -99,7 +99,7 @@ export function ListingFilters({
       currentSwapSearch && `Wants "${currentSwapSearch}"`,
       currentType || (basePath === '/swap' ? 'SWAP' : ''),
       catName,
-      currentPriceMax && (currentPriceMax === '0' ? 'Free Only' : `<= $${currentPriceMax}`),
+      currentPriceMax && (currentPriceMax === '0' ? 'Free Only' : `Up to ${currentPriceMax} EGP`),
     ].filter(Boolean);
 
     const label = parts.join(' • ') || 'Campus Listings';
@@ -187,7 +187,7 @@ export function ListingFilters({
         {showPriceRange && (
           <div>
             <label htmlFor="filter-price-max" className="block text-xs font-medium text-muted-foreground mb-1.5">
-              Max Price (USD)
+              Max Price (EGP)
             </label>
             <input
               id="filter-price-max"
@@ -196,7 +196,7 @@ export function ListingFilters({
               step="1"
               value={priceInput}
               onChange={(e) => setPriceInput(e.target.value)}
-              placeholder="e.g., 50 (0 = Free only)"
+              placeholder="e.g., 200 (0 = Free only)"
               className="w-full px-3 py-2 text-sm border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
