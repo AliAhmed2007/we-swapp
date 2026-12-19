@@ -34,15 +34,34 @@ export function Footer() {
               helping university students buy, sell, swap, and donate goods with zero shipping
               and zero waste.
             </p>
-            <div className="flex flex-wrap items-center gap-2 text-xs pt-1">
-              {['UN SDG 4', 'UN SDG 10', 'UN SDG 12', 'UN SDG 13', 'Egypt Vision 2030'].map((label) => (
-                <span
-                  key={label}
-                  className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#10d08a]/15 text-[#10d08a] border border-[#10d08a]/25 font-medium"
-                >
-                  {label}
+            
+            {/* UN SDG Images */}
+            <div className="pt-3">
+              <p className="text-xs text-emerald-100/60 mb-2 font-medium">Supporting UN Sustainable Development Goals:</p>
+              <div className="flex flex-wrap items-center gap-3">
+                {[
+                  { number: 4, path: '/sdgs/sdg-4.png', alt: 'SDG 4: Quality Education' },
+                  { number: 10, path: '/sdgs/sdg-10.png', alt: 'SDG 10: Reduced Inequalities' },
+                  { number: 12, path: '/sdgs/sdg-12.png', alt: 'SDG 12: Responsible Consumption' },
+                  { number: 13, path: '/sdgs/sdg-13.png', alt: 'SDG 13: Climate Action' }
+                ].map((sdg) => (
+                  <div
+                    key={sdg.number}
+                    className="relative w-14 h-14 rounded-lg overflow-hidden ring-1 ring-emerald-400/20 hover:ring-emerald-400/40 transition-all hover:scale-105"
+                  >
+                    <Image
+                      src={sdg.path}
+                      alt={sdg.alt}
+                      fill
+                      className="object-cover"
+                      sizes="56px"
+                    />
+                  </div>
+                ))}
+                <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#10d08a]/15 text-[#10d08a] border border-[#10d08a]/25 font-medium text-xs">
+                  Egypt Vision 2030
                 </span>
-              ))}
+              </div>
             </div>
           </div>
 
