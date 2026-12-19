@@ -69,9 +69,6 @@ export function SDGBadgeGroup() {
         transition={{ delay: 0.5, duration: 0.4 }}
         className="mt-6 rounded-lg bg-success/10 border border-success/30 p-4"
       >
-        <p className="text-sm text-foreground">
-          🌱 Every transaction on We-Swap helps build a more sustainable campus community
-        </p>
       </motion.div>
     </div>
   );
